@@ -1,0 +1,197 @@
+# Central de Comunicação
+
+Sistema web para gerenciar o fluxo de comunicação e mídia da **1ª Igreja Presbiteriana de Itapipoca**.
+
+> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 (validação manual e deploy) pendente. `lint`, `typecheck`, `test` (78 testes) e `build` passaram. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard e equipe estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
+
+## Problema
+
+Hoje as demandas de comunicação chegam principalmente pelo WhatsApp e ficam dispersas em conversas. Isso dificulta acompanhar quem pediu, qual o prazo, quem é o responsável, em que ponto está a produção e quais eventos da igreja não receberam comunicação alguma.
+
+A aplicação centraliza esse fluxo em um único lugar: solicitações, eventos, cronograma, equipe, arquivos e histórico.
+
+## O que o MVP entrega
+
+- Login com papéis `ADMIN`, `EDITOR` e `VIEWER`.
+- Dashboard com pendências, produção, revisão, prontos, atrasos e atividades recentes.
+- CRUD de solicitações com cadastro incompleto, complementação posterior, prioridade, prazo, status livre e histórico de alterações; lista com filtros por prazo.
+- Código legível por solicitação (ex.: `SIM-2026-001`).
+- Um responsável por solicitação; em cada evento, os responsáveis aparecem agrupados por tipo de material (arte, mídia/cobertura, projeção, vídeo etc.).
+- CRUD de eventos e ministérios, independentes das solicitações.
+- Alertas de prazo vencido, eventos nos próximos 7 dias, eventos sem solicitação e eventos sem responsável de comunicação.
+- Cronograma em calendário mensal, agenda semanal e lista cronológica.
+- Upload e download de arquivos em armazenamento privado na nuvem.
+- Biblioteca de materiais com filtros.
+- Interface responsiva (desktop e celular).
+
+## Fora do MVP
+
+Integração com WhatsApp, IA, Google Drive, Holyrics, automações externas (n8n/Make/Pipedream), bot e módulo completo de escalas. O sistema é **preparado** para eles, mas não depende deles.
+
+## Stack
+
+| Camada | Tecnologia |
+| --- | --- |
+| Interface | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui |
+| Negócio | Server Actions + services com validação Zod |
+| Dados | PostgreSQL (Neon) via Prisma ORM |
+| Autenticação | Auth.js (Credentials, sessão JWT) |
+| Arquivos | Vercel Blob (store privado) |
+| Deploy | Vercel |
+| Testes | Vitest nos services |
+
+Opções visam free tier e baixa complexidade: sem microserviços, sem self-hosting e sem serviços pagos obrigatórios.
+
+## Arquitetura em resumo
+
+```text
+Interface (app/)
+   ↓ Server Actions
+Services (lib/services/)  ← Zod + regras de negócio
+   ↓ Prisma
+Neon (PostgreSQL)
+
+Integrações isoladas:
+   lib/storage.ts   → Vercel Blob
+   tabela Activity  → histórico, feed e futuros webhooks
+```
+
+Estrutura prevista:
+
+```text
+app/(auth)/login
+app/(app)/{dashboard,solicitacoes,eventos,cronograma,equipe,biblioteca}
+app/api/auth/[...nextauth]
+app/api/files/upload
+app/api/files/[id]/download
+app/actions/
+lib/{auth,db,storage,dates,labels}.ts
+lib/services/{requests,events,files,alerts,activity}.ts
+lib/schemas/
+components/ui/        (shadcn)
+components/{requests,files,library,events,dashboard,schedule,team}/
+prisma/{schema.prisma,seed.ts,migrations/}
+tests/
+docs/{PLANO_DE_ACAO,DECISOES_ARQUITETURAIS}.md
+```
+
+A interface usa tokens CSS/shadcn, sem cores fixas nos componentes; os quadros das fases 1 a 6 estão no Pencil (`comunicacao.pen`) e `DESIGN.md` registra as decisões visuais. Convenção de idioma: interface em português, código em inglês.
+
+## Entidades principais
+
+| Entidade | Função |
+| --- | --- |
+| `User` | Login, papel, funções da equipe e responsável por solicitações |
+| `Ministry` | Ministério de origem/responsabilidade de eventos e pedidos |
+| `Event` | Programação da igreja; fonte canônica de data, horário e local |
+| `Request` | Solicitação/tarefa de comunicação, com um responsável |
+| `File` | Anexo ou material final, com versão reservada para o futuro |
+| `Activity` | Log append-only de histórico, atividades e futuros webhooks |
+| `Sequence` | Numeração anual das solicitações |
+
+Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vinculados a usuários nem definem permissões.
+
+## Pré-requisitos
+
+- Node.js 20+
+- pnpm
+- Conta no [Neon](https://neon.tech/) (PostgreSQL)
+- Conta na [Vercel](https://vercel.com/) com um Blob store **privado** conectado ao projeto
+
+## Configuração local
+
+1. Instale as dependências:
+
+   ```bash
+   pnpm install
+   ```
+
+2. Copie `.env.example` para `.env.local` e preencha as variáveis abaixo. O Prisma lê `.env` na raiz para migrations e seed; se preferir um único arquivo, use `.env`.
+
+   | Variável | Descrição |
+   | --- | --- |
+   | `DATABASE_URL` | String de conexão pooled do Neon |
+   | `DIRECT_URL` | Conexão direta do Neon para migrations |
+   | `AUTH_SECRET` | Segredo do Auth.js (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) |
+   | `AUTH_TRUST_HOST` | Obrigatório `true`; sem ele o Auth.js responde 500 |
+   | `ADMIN_EMAIL` | E-mail do administrador inicial (seed) |
+   | `ADMIN_PASSWORD` | Senha temporária usada **apenas na primeira execução** do seed; nunca altera um ADMIN já existente |
+   | `TZ` | `America/Fortaleza` |
+   | `BLOB_READ_WRITE_TOKEN` | **Obrigatório para upload.** Copie o token do store do Vercel Blob; `handleUpload` não aceita OIDC para emitir o token do cliente. |
+   | `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN` | Opcionais; a Vercel injeta quando o store é conectado ao projeto. Servem para leitura, exclusão e URL assinada. |
+
+   Para habilitar o upload:
+
+   1. No painel da Vercel, crie o store em **Storage → Blob → Create Store** e conecte-o ao projeto (ou use `vercel link`).
+   2. Rode `vercel env pull .env.local` — ou cole o token em `.env`, que o Prisma também lê.
+   3. Reinicie `pnpm dev`.
+
+   Sem esse store/token, o clique em anexar falha com `Vercel Blob: No read-write token found...`; o `build` e os testes continuam passando porque não fazem chamada ao Blob.
+
+3. Prepare o banco e o usuário inicial:
+
+   ```bash
+   pnpm prisma generate
+   pnpm db:migrate
+   pnpm db:seed
+   ```
+
+4. Inicie a aplicação:
+
+   ```bash
+   pnpm dev
+   ```
+
+5. Acesse `/login` com `ADMIN_EMAIL`/`ADMIN_PASSWORD`. A troca de senha é obrigatória no primeiro login.
+
+> O upload é registrado no banco por uma Server Action após o envio direto ao Blob. Por isso não é necessário túnel (ngrok) para desenvolver localmente.
+
+## Scripts
+
+| Script | Uso |
+| --- | --- |
+| `pnpm dev` | Servidor de desenvolvimento |
+| `pnpm build` | Build de produção |
+| `pnpm typecheck` | Checagem de tipos |
+| `pnpm lint` | ESLint |
+| `pnpm test` | Vitest nos services |
+| `pnpm db:migrate` | Aplicar migrations |
+| `pnpm db:seed` | Seed de ministérios e ADMIN |
+| `pnpm db:studio` | Prisma Studio |
+
+## Rotas principais
+
+| Rota | Finalidade |
+| --- | --- |
+| `/login` | Autenticação e troca de senha |
+| `/dashboard` | Visão geral e alertas |
+| `/solicitacoes` | Lista com busca e filtros |
+| `/solicitacoes/nova` | Cadastro em seções (só o título é obrigatório) |
+| `/solicitacoes/[id]` | Detalhes, edição, observações e histórico |
+| `/eventos` | Programação da igreja |
+| `/cronograma` | Calendário mensal, semana e lista |
+| `/equipe` | Usuários, papéis e funções |
+| `/biblioteca` | Arquivos produzidos |
+
+## Testes e qualidade
+
+Antes de considerar qualquer tarefa concluída, executar:
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
+
+As regras de prazo, alerta, numeração e validação são testadas com Vitest. Fluxos de interface são validados manualmente no início.
+
+## Deploy
+
+1. Criar projeto na Vercel e conectá-lo ao banco Neon.
+2. Criar Blob store privado e conectá-lo ao projeto (incluindo os ambientes de Preview/Development).
+3. Configurar as variáveis de ambiente da Vercel, incluindo `ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed inicial.
+4. Rodar migrations e seed no ambiente de produção.
+5. Fazer smoke test de login, criação de solicitação, upload e download.
+
+## Documentação
+
+- [Plano de ações e acompanhamento](docs/PLANO_DE_ACAO.md)
+- [Decisões arquiteturais](docs/DECISOES_ARQUITETURAIS.md)
