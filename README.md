@@ -136,6 +136,8 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
    pnpm db:seed
    ```
 
+   Para popular a interface com dados de demonstração — usuários de papéis diferentes, eventos próximos/distantes/atrasados e pedidos em vários estados — rode `pnpm db:seed:demo` (o script lê o `.env` automaticamente). Ele é idempotente e não apaga dados existentes. Os usuários demo entram com `Demo@12345` sem troca obrigatória; o ADMIN continua com a senha do `.env` e troca obrigatória no primeiro login. Não use em produção.
+
 4. Inicie a aplicação:
 
    ```bash
@@ -157,6 +159,7 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 | `pnpm test` | Vitest nos services |
 | `pnpm db:migrate` | Aplicar migrations |
 | `pnpm db:seed` | Seed de ministérios e ADMIN |
+| `pnpm db:seed:demo` | Seed demonstrativo (usuários, eventos e pedidos) |
 | `pnpm db:studio` | Prisma Studio |
 
 ## Rotas principais
