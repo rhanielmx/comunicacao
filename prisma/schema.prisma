@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum UserFunction {
+  COORDENACAO
+  ARTE
+  MIDIA
+  PROJECAO
+  VIDEO
+}
+
+enum MaterialType {
+  ARTE
+  APRESENTACAO
+  VIDEO
+  AVISO
+  FOTOGRAFIA
+  PROJECAO
+  COBERTURA_MIDIA
+  OUTROS
+}
+
+enum RequestStatus {
+  RECEBIDO
+  AGUARDANDO_INFORMACOES
+  PLANEJADO
+  EM_PRODUCAO
+  EM_REVISAO
+  AJUSTES_SOLICITADOS
+  PRONTO
+  PUBLICADO
+  CANCELADO
+}
+
+enum Priority {
+  BAIXA
+  MEDIA
+  ALTA
+  URGENTE
+}
+
+enum FileKind {
+  ANEXO
+  FINAL
+}
+
+enum ActivityAction {
+  CREATE
+  UPDATE
+  STATUS_CHANGE
+  ASSIGN
+  UPLOAD
+  DELETE
+  LOGIN
+  PASSWORD_CHANGE
+}
+
+enum OriginChannel {
+  WHATSAPP
+  EMAIL
+  TELEFONE
+  PRESENCIAL
+  OUTROS
+}
+
+/// Identidade única: login, atribuição e futura escala (D1).
+model User {
+  id                 String         @id @default(cuid())
+  name               String
+  email              String         @unique
+  passwordHash       String
+  role               Role           @default(VIEWER)
+  functions          UserFunction[]
+  active             Boolean        @default(true)
+  mustChangePassword Boolean        @default(true)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  assignedRequests Request[]  @relation("RequestAssignee")
+  createdRequests  Request[]  @relation("RequestCreator")
+  uploadedFiles    File[]     @relation("FileUploader")
+  activities       Activity[] @relation("ActivityActor")
+
+  @@index([role])
+  @@index([active])
+}
+
+/// Origem/responsabilidade de programações e pedidos. Nunca vinculado a User (D4).
+model Ministry {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  events   Event[]
+  requests Request[]
+}
+
+/// Fonte canônica de data, horário e local (D6).
+model Event {
+  id           String    @id @default(cuid())
+  title        String
+  description  String?
+  date         DateTime  @db.Date
+  startsAt     DateTime?
+  location     String?
+  coordination String?
+  ministryId   String?
+  ministry     Ministry? @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  requests Request[]
+
+  @@index([date])
+  @@index([ministryId])
+}
+
+/// Unidade de trabalho: prazo, status, prioridade e um responsável (D7, D9, D10, D11).
+model Request {
+  id               String        @id @default(cuid())
+  code             String        @unique
+  year             Int
+  title            String
+  description      String?
+  materialType     MaterialType
+  status           RequestStatus @default(RECEBIDO)
+  priority         Priority      @default(MEDIA)
+  dueDate          DateTime?     @db.Date
+  requesterName    String
+  requesterContact String?
+  originChannel    OriginChannel @default(OUTROS)
+  notes            String?
+  completedAt      DateTime?
+  assigneeId       String?
+  assignee         User?         @relation("RequestAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById      String?
+  createdBy        User?         @relation("RequestCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  ministryId       String?
+  ministry         Ministry?     @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  eventId          String?
+  event            Event?        @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  files      File[]
+  activities Activity[]
+
+  @@index([year])
+  @@index([dueDate])
+  @@index([status])
+  @@index([priority])
+  @@index([assigneeId])
+  @@index([eventId])
+  @@index([ministryId])
+}
+
+/// Anexo ou material final. Guarda pathname, nunca URL privada (D13, D16).
+model File {
+  id           String   @id @default(cuid())
+  requestId    String
+  request      Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  kind         FileKind
+  pathname     String   @unique
+  filename     String
+  mimeType     String
+  size         Int
+  version      Int      @default(1)
+  uploadedById String?
+  uploadedBy   User?    @relation("FileUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([requestId])
+  @@index([kind])
+}
+
+/// Log append-only com diff em metadata (D12).
+model Activity {
+  id         String         @id @default(cuid())
+  action     ActivityAction
+  entityType String
+  entityId   String
+  actorId    String?
+  actor      User?          @relation("ActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+  requestId  String?
+  request    Request?       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  metadata   Json?
+  createdAt  DateTime       @default(now())
+
+  @@index([entityType, entityId])
+  @@index([requestId])
+  @@index([actorId])
+  @@index([createdAt])
+}
+
+/// Contador anual transacional para SIM-YYYY-NNN (D10).
+model Sequence {
+  year      Int      @id
+  current   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
