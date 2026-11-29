@@ -2,6 +2,7 @@ import {
   Prisma,
   PrismaClient,
   type ActivityAction,
+  type MaterialType,
   type Role,
   type UserFunction,
 } from "@prisma/client";
@@ -230,6 +231,98 @@ type DemoRequest = {
   eventId?: string;
   ministrySlug?: string;
 };
+
+type DemoTemplate = {
+  id: string;
+  name: string;
+  category: string;
+  materialType: MaterialType;
+  canvaUrl: string;
+  notes?: string;
+  ministrySlug?: string;
+  active?: boolean;
+};
+
+/** Modelos link-only para validar catálogo, filtros e sugestões no detalhe. */
+const demoTemplates: DemoTemplate[] = [
+  {
+    id: "demo-template-01",
+    name: "Arte para culto",
+    category: "Culto",
+    materialType: "ARTE",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-culto/view",
+    notes: "Troque a data, o tema e o pregador.",
+    ministrySlug: "ump",
+  },
+  {
+    id: "demo-template-02",
+    name: "Arte para redes sociais",
+    category: "Redes sociais",
+    materialType: "ARTE",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-redes/view",
+    notes: "Atualize o texto, a data e a chamada.",
+  },
+  {
+    id: "demo-template-03",
+    name: "Boletim · culto",
+    category: "Culto",
+    materialType: "AVISO",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-boletim/view",
+    notes: "Revise o programa, os avisos e a escala.",
+    ministrySlug: "ump",
+  },
+  {
+    id: "demo-template-04",
+    name: "Apresentação de jovens",
+    category: "Apresentação",
+    materialType: "APRESENTACAO",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-jovens/view",
+    notes: "Substitua os textos e as imagens do encontro.",
+    ministrySlug: "upa",
+  },
+  {
+    id: "demo-template-05",
+    name: "Vídeo de testemunho",
+    category: "Vídeo",
+    materialType: "VIDEO",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-video/view",
+    notes: "Ajuste o nome, o depoimento e a chamada final.",
+  },
+  {
+    id: "demo-template-06",
+    name: "Cobertura fotográfica",
+    category: "Fotografia",
+    materialType: "FOTOGRAFIA",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-fotos/view",
+    notes: "Troque as fotos e a legenda do álbum.",
+  },
+  {
+    id: "demo-template-07",
+    name: "Slides de projeção",
+    category: "Projeção",
+    materialType: "PROJECAO",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-projecao/view",
+    notes: "Atualize a letra, a data e a sequência de slides.",
+    ministrySlug: "uph",
+  },
+  {
+    id: "demo-template-08",
+    name: "Aviso de escala",
+    category: "Avisos",
+    materialType: "AVISO",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-escala/view",
+    notes: "Mude a semana, os nomes e o contato.",
+  },
+  {
+    id: "demo-template-09",
+    name: "Modelo antigo de culto",
+    category: "Arquivo",
+    materialType: "ARTE",
+    canvaUrl: "https://www.canva.com/design/DAGdemo-antigo/view",
+    notes: "Modelo desativado, mantido só para histórico.",
+    active: false,
+  },
+];
 
 const demoRequests: DemoRequest[] = [
   {
@@ -552,6 +645,38 @@ async function main() {
     });
   }
 
+  for (const template of demoTemplates) {
+    const ministry = template.ministrySlug
+      ? await prisma.ministry.findUnique({
+          where: { slug: template.ministrySlug },
+          select: { id: true },
+        })
+      : null;
+
+    await prisma.template.upsert({
+      where: { id: template.id },
+      update: {
+        name: template.name,
+        category: template.category,
+        materialType: template.materialType,
+        canvaUrl: template.canvaUrl,
+        notes: template.notes ?? null,
+        ministryId: ministry?.id ?? null,
+        active: template.active ?? true,
+      },
+      create: {
+        id: template.id,
+        name: template.name,
+        category: template.category,
+        materialType: template.materialType,
+        canvaUrl: template.canvaUrl,
+        notes: template.notes ?? null,
+        ministryId: ministry?.id ?? null,
+        active: template.active ?? true,
+      },
+    });
+  }
+
   const admin = await prisma.user.upsert({
     where: { email: adminEmail },
     update: { role: "ADMIN", active: true, name: "Administrador" },
@@ -779,7 +904,7 @@ main()
   .then(() => {
     console.log(
       `Seed demo concluído: ${demoUsers.length} usuários, ${demoEvents.length} eventos, ` +
-        `${demoRequests.length} solicitações e histórico de atividades.`,
+        `${demoRequests.length} solicitações, ${demoTemplates.length} templates e histórico de atividades.`,
     );
     console.log(`Senha dos usuários demo: ${DEMO_PASSWORD} (sem troca obrigatória).`);
     console.log("Nenhum arquivo fictício foi criado: os downloads exigem upload real no Blob.");

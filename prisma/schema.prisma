@@ -107,8 +107,9 @@ model Ministry {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  events   Event[]
-  requests Request[]
+  events    Event[]
+  requests  Request[]
+  templates Template[]
 }
 
 /// Fonte canônica de data, horário e local (D6).
@@ -206,6 +207,25 @@ model Activity {
   @@index([requestId])
   @@index([actorId])
   @@index([createdAt])
+}
+
+/// Catálogo link-only de modelos do Canva (D55).
+model Template {
+  id           String       @id @default(cuid())
+  name         String
+  category     String
+  materialType MaterialType
+  canvaUrl     String
+  notes        String?
+  ministryId   String?
+  ministry     Ministry?    @relation(fields: [ministryId], references: [id], onDelete: SetNull)
+  active       Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([materialType, active])
+  @@index([category])
+  @@index([ministryId])
 }
 
 /// Contador anual transacional para SIM-YYYY-NNN (D10).

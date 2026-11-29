@@ -20,7 +20,7 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
 | 4 | Eventos, ministérios e alertas | Concluído | 2026-11-29 |
 | 5 | Cronograma e dashboard | Concluído | 2026-11-29 |
 | 6 | Equipe | Concluído | 2026-11-29 |
-| 7 | Finalização e deploy | Não iniciado | — |
+| 7 | Finalização e deploy | Em andamento | 2026-11-29 |
 
 ## Fase 0 — Documentação e decisões
 
@@ -184,15 +184,22 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
 
 - [ ] **F7.1** — Ajustes de responsividade, contraste, foco e navegação por teclado.
   - Critério: fluxos principais utilizáveis no celular.
-- [ ] **F7.2** — Finalizar README, `.env.example` e decisões arquiteturais; documentar deploy e variáveis.
+- [x] **F7.2** — Finalizar README, `.env.example` e decisões arquiteturais; documentar deploy e variáveis.
   - Critério: outra pessoa consegue subir o projeto seguindo só a documentação.
+  - README atualizado com rotas, entidades, seed demo e deploy; D55–D57 registram o catálogo. `.env.example` já contém as variáveis de banco, Auth.js e Blob (D35/D46).
 - [ ] **F7.3** — Deploy na Vercel (Neon + Blob privado), migrations/seed e smoke test de login, solicitação, upload e download.
   - Critério: aplicação acessível e fluxo crítico validado em produção.
   - Dependência: F1–F6.
-- [ ] **F7.4** — Documentar, sem implementar, o plano de integrações futuras (WhatsApp, IA, Drive, Holyrics, webhooks).
+- [x] **F7.4** — Documentar, sem implementar, o plano de integrações futuras (WhatsApp, IA, Drive, Holyrics, webhooks).
   - Critério: pontos de extensão identificados em `Activity` e `lib/storage.ts`.
+  - `docs/INTEGRACOES_FUTURAS.md` explica cada ponto de extensão sem adicionar código ao MVP.
+- [x] **F7.5** — Catálogo de templates do Canva e atalho no detalhe da solicitação.
+  - Critério: página `/templates` no menu com busca/filtros e link “Abrir no Canva”; ADMIN/EDITOR gerenciam e VIEWER só consulta; até três sugestões por `MaterialType` e palavras do título no detalhe do pedido, com “Ver todos”; confirmação acima do botão após salvar; link-only, sem thumbnails.
+  - Dependência: F2.5, F3.5, F6.1. Decisões D55–D57.
+  - Implementado em 2026-11-29: modelo `Template` + migration, schemas/services/actions, rotas `/templates`, formulário e atalho no detalhe; seed demo com nove modelos. `prisma generate`, `prisma validate`, `prisma migrate diff` e a bateria completa passaram (88 testes).
+  - Validação manual no dev após `migrate deploy` + `db:seed:demo`: catálogo com 9 modelos e menu ao lado de Biblioteca; busca “culto” → 3 resultados; link “Ver todos” do detalhe abre `/templates?materialType=ARTE`; detalhe `SIM-2026-913` mostrou 2 sugestões ativas do mesmo tipo, cada uma com “Abrir no Canva”. Cadastro recusou `http://example.com/...` e aceitou `https://www.canva.com/...`; edição e desativação voltaram ao catálogo com confirmação acima de “Novo template”. O template temporário criado no teste foi removido junto de suas atividades. Permissão de `VIEWER` coberta por teste de service e checagem nas actions; sessão de navegador permaneceu como ADMIN.
 
-**Checkpoint final:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` + smoke test em produção.
+**Checkpoint final:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passaram em 2026-11-29 (88 testes); falta o smoke test em produção.
 
 ---
 
@@ -211,7 +218,8 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
 | F4 | 2026-11-29 | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; 18 testes de eventos/alertas; `snapshot_layout` sem problemas nos 5 quadros | Concluído (validação manual pendente) | Ministérios desativados em vez de excluídos; responsáveis derivados dos pedidos por `MaterialType`; alertas puros com relógio controlado. D47/D48. |
 | F5 | 2026-11-29 | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; 7 testes de cronograma e 5 de dashboard; 21 quadros sem problemas de layout | Concluído (conferência visual pendente) | Grade editorial mês/semana/lista; visão e âncora na URL; dashboard com números dos services. Aritmética UTC corrigida (D49) e protótipo removido (D50). |
 | F6 | 2026-11-29 | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; 9 testes de usuários; 4 quadros no Pencil validados | Concluído (fluxo de senha pendente) | Somente `ADMIN` edita; funções não dão permissão; senha temporária e carga de trabalho no service; `ScaleAssignment` documentado sem código. D51. |
-| F7 | — | build + smoke test em produção | Pendente | Inclui upload/download deployado, conferência visual das fases 3–6, offline e aviso de dados alterados (D53). |
+| Fase 7 · templates | 2026-11-29 | Nove quadros no Pencil (`7.0`–`7.3`), `snapshot_layout` sem problemas nos quadros inteiros e 9 PNGs exportados; `prisma generate`, `prisma validate`, `prisma migrate diff`, `migrate deploy` + `db:seed:demo` no Neon, `pnpm lint && pnpm typecheck && pnpm test && pnpm build` (88 testes) e validação no navegador | Concluído no código, no banco de desenvolvimento e no Pencil; conferência visual pendente | Auto-crítica corrigiu o menu (Biblioteca permanece) e as ações da tabela (“Abrir no Canva” como botão). Catálogo, filtros, cadastro, edição, desativação, confirmação e sugestões validados no dev; seed demo com nove modelos. PNGs em `%LOCALAPPDATA%\Temp\opencode\fase7-previews`; Ctrl+S no Pencil pendente da pessoa. D55–D57. |
+| F7 | 2026-11-29 | Bateria completa passou (88 testes); build lista `/templates`, `/templates/novo` e `/templates/[id]/editar`; `migrate status` sem pendências | Em andamento | Faltam deploy/smoke test em produção (usuário optou por commit/push apenas), conferência visual das fases 3–7 no celular e upload/download deployado. Offline e aviso de dados alterados seguem adiados por D53. |
 
 ## Riscos e mitigação
 

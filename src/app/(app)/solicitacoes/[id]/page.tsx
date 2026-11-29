@@ -15,6 +15,7 @@ import {
   isRequestOnlyTitle,
   listRequestFormOptions,
 } from "@/lib/services/requests";
+import { listTemplateSuggestions } from "@/lib/services/templates";
 
 // Cálculo de atraso usa new Date(): renderização por requisição.
 export const instant = false;
@@ -40,6 +41,10 @@ export default async function RequestDetailPage({
   ]);
   if (!request) notFound();
 
+  const templateSuggestions = await listTemplateSuggestions({
+    title: request.title,
+    materialType: request.materialType,
+  });
   const canMutate = canMutateRequests(session.user.role);
   const query = await searchParams;
   const openEdit = (
@@ -93,6 +98,7 @@ export default async function RequestDetailPage({
       canMutate={canMutate}
       overdue={isRequestOverdue(request)}
       openEdit={openEdit}
+      templateSuggestions={templateSuggestions}
     />
   );
 }

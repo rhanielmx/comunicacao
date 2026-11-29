@@ -180,6 +180,15 @@ O banner offline e o aviso “dados alterados enquanto a pessoa vê a tela” fi
 ### D54 — Drill-down do cronograma para solicitações
 O link do dia no cronograma usa `?dueDateFrom=YYYY-MM-DD&dueDateTo=YYYY-MM-DD`, e não um parâmetro `prazo` separado: a lista de solicitações passa a aceitar intervalo de prazo date-only em `listRequestsSchema` e combina `gte`/`lte` com o filtro de atrasados no mesmo `where` do Prisma. Assim o cronograma e a lista compartilham exatamente o mesmo domínio de datas (D19/D31/D49), sem uma segunda noção de prazo na URL.
 
+### D55 — Catálogo de templates do Canva
+`/templates` é um catálogo link-only: o sistema guarda nome, categoria, `MaterialType`, ministério opcional, URL do Canva e nota curta do que costuma mudar. Não há integração com a API do Canva, concessão de permissão, geração de arte nem miniatura/prévia na primeira versão. A lista usa rolagem simples (sem paginação) com busca por nome e filtros por categoria, tipo de material e ministério. O modelo `Template` tem `active` para desativação preservando histórico; `Ministry` continua fora de permissões (D4/D33). A URL é validada como `https://www.canva.com/...` ou `https://canva.com/...` e nunca é exposta como segredo — é apenas um link que o navegador abre.
+
+### D56 — Sugestões de templates no detalhe da solicitação
+O bloco “Templates sugeridos” aparece no detalhe do pedido com **no máximo três** modelos ativos. O critério é puramente determinístico: primeiro o mesmo `MaterialType` do pedido, depois correspondência de palavras do `title` com nome/categoria/nota do template; a ordem é estável por nome. Cada sugestão traz um botão “Abrir no Canva” e o link “Ver todos os templates →” leva ao catálogo com o tipo já filtrado. Sem sugestão, o bloco explica isso e oferece o mesmo link. A regra fica em `lib/services/templates.ts`, não no componente; nenhuma IA é consultada.
+
+### D57 — Permissões e confirmação do catálogo
+`ADMIN` e `EDITOR` cadastram, editam e desativam templates; `VIEWER` consulta e abre links, sem ações de escrita. A checagem é repetida nas Server Actions e nos services, seguindo D2/D51. Depois de salvar, a pessoa volta ao catálogo com confirmação **acima do botão**, fora dele, no mesmo padrão de login e solicitações (D40/D45). O estado vazio usa `StateScreen`; filtro vazio, erro, salvando e somente leitura seguem a folha de estados do Pencil. Nenhuma cor ou componente novo é introduzido.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.

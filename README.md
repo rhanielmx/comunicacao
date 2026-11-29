@@ -2,7 +2,7 @@
 
 Sistema web para gerenciar o fluxo de comunicação e mídia da **1ª Igreja Presbiteriana de Itapipoca**.
 
-> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 (validação manual e deploy) pendente. `lint`, `typecheck`, `test` (78 testes) e `build` passaram. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard e equipe estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
+> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. `lint`, `typecheck`, `test` (88 testes) e `build` passaram, incluindo o catálogo link-only de templates. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard, equipe e templates estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
 
 ## Problema
 
@@ -22,6 +22,7 @@ A aplicação centraliza esse fluxo em um único lugar: solicitações, eventos,
 - Cronograma em calendário mensal, agenda semanal e lista cronológica.
 - Upload e download de arquivos em armazenamento privado na nuvem.
 - Biblioteca de materiais com filtros.
+- Catálogo link-only de templates do Canva, com busca/filtros e sugestões no detalhe da solicitação.
 - Interface responsiva (desktop e celular).
 
 ## Fora do MVP
@@ -60,19 +61,19 @@ Estrutura prevista:
 
 ```text
 app/(auth)/login
-app/(app)/{dashboard,solicitacoes,eventos,cronograma,equipe,biblioteca}
+app/(app)/{dashboard,solicitacoes,eventos,cronograma,equipe,biblioteca,templates}
 app/api/auth/[...nextauth]
 app/api/files/upload
 app/api/files/[id]/download
 app/actions/
 lib/{auth,db,storage,dates,labels}.ts
-lib/services/{requests,events,files,alerts,activity}.ts
+lib/services/{requests,events,files,alerts,activity,templates}.ts
 lib/schemas/
 components/ui/        (shadcn)
-components/{requests,files,library,events,dashboard,schedule,team}/
-prisma/{schema.prisma,seed.ts,migrations/}
+components/{requests,files,library,events,dashboard,schedule,team,templates}/
+prisma/{schema.prisma,seed.ts,seed-demo.ts,migrations/}
 tests/
-docs/{PLANO_DE_ACAO,DECISOES_ARQUITETURAIS}.md
+docs/{PLANO_DE_ACAO,DECISOES_ARQUITETURAIS,INTEGRACOES_FUTURAS}.md
 ```
 
 A interface usa tokens CSS/shadcn, sem cores fixas nos componentes; os quadros das fases 1 a 6 estão no Pencil (`comunicacao.pen`) e `DESIGN.md` registra as decisões visuais. Convenção de idioma: interface em português, código em inglês.
@@ -88,6 +89,7 @@ A interface usa tokens CSS/shadcn, sem cores fixas nos componentes; os quadros d
 | `File` | Anexo ou material final, com versão reservada para o futuro |
 | `Activity` | Log append-only de histórico, atividades e futuros webhooks |
 | `Sequence` | Numeração anual das solicitações |
+| `Template` | Catálogo link-only de modelos do Canva (sem integração) |
 
 Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vinculados a usuários nem definem permissões.
 
@@ -159,7 +161,7 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 | `pnpm test` | Vitest nos services |
 | `pnpm db:migrate` | Aplicar migrations |
 | `pnpm db:seed` | Seed de ministérios e ADMIN |
-| `pnpm db:seed:demo` | Seed demonstrativo (usuários, eventos e pedidos) |
+| `pnpm db:seed:demo` | Seed demonstrativo (usuários, eventos, pedidos e templates) |
 | `pnpm db:studio` | Prisma Studio |
 
 ## Rotas principais
@@ -175,6 +177,9 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 | `/cronograma` | Calendário mensal, semana e lista |
 | `/equipe` | Usuários, papéis e funções |
 | `/biblioteca` | Arquivos produzidos |
+| `/templates` | Catálogo de modelos do Canva |
+| `/templates/novo` | Cadastro de template (ADMIN/EDITOR) |
+| `/templates/[id]/editar` | Edição de template (ADMIN/EDITOR) |
 
 ## Testes e qualidade
 
@@ -184,7 +189,7 @@ Antes de considerar qualquer tarefa concluída, executar:
 pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
-As regras de prazo, alerta, numeração e validação são testadas com Vitest. Fluxos de interface são validados manualmente no início.
+As regras de prazo, alerta, numeração, validação, permissões e sugestões de templates são testadas com Vitest. Fluxos de interface são validados manualmente no início.
 
 ## Deploy
 
@@ -198,3 +203,4 @@ As regras de prazo, alerta, numeração e validação são testadas com Vitest. 
 
 - [Plano de ações e acompanhamento](docs/PLANO_DE_ACAO.md)
 - [Decisões arquiteturais](docs/DECISOES_ARQUITETURAIS.md)
+- [Integrações futuras (somente planejamento)](docs/INTEGRACOES_FUTURAS.md)

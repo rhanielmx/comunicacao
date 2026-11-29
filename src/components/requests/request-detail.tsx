@@ -2,6 +2,7 @@ import type { Prisma } from "@prisma/client";
 import Link from "next/link";
 
 import { FileUpload } from "@/components/files/file-upload";
+import { TemplateSuggestions } from "@/components/templates/template-suggestions";
 import { ReadOnlyBanner } from "@/components/ui/state-screen";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import {
@@ -16,6 +17,7 @@ import type {
   RequestChange,
   RequestFormOptions,
 } from "@/lib/services/requests";
+import type { TemplateSuggestion } from "@/lib/services/templates";
 
 import { OverdueBadge, PriorityBadge, StatusBadge } from "./request-badges";
 import { RequestForm, type RequestFormValues } from "./request-form";
@@ -29,6 +31,7 @@ type RequestDetailProps = {
   canMutate: boolean;
   overdue: boolean;
   openEdit?: boolean;
+  templateSuggestions: TemplateSuggestion[];
 };
 
 function changesFromMetadata(metadata: Prisma.JsonValue | null): RequestChange[] {
@@ -76,6 +79,7 @@ export function RequestDetail({
   canMutate,
   overdue,
   openEdit = false,
+  templateSuggestions,
 }: RequestDetailProps) {
   const functions = request.assignee?.functions
     .map((fn) => userFunctionLabels[fn])
@@ -276,6 +280,11 @@ export function RequestDetail({
               />
             </dl>
           </section>
+
+          <TemplateSuggestions
+            suggestions={templateSuggestions}
+            materialType={request.materialType}
+          />
 
           {canMutate ? (
             <details
