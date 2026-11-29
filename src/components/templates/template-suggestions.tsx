@@ -52,7 +52,7 @@ export function TemplateSuggestions({
                   href={suggestion.canvaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Abrir ${suggestion.name} no Canva em nova aba`}
+                  aria-label={`Abrir no Canva: ${suggestion.name} (nova aba)`}
                 >
                   <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
                   Abrir no Canva

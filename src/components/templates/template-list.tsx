@@ -39,7 +39,7 @@ function OpenCanvaButton({ url, name }: { url: string; name: string }) {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Abrir ${name} no Canva em nova aba`}
+        aria-label={`Abrir no Canva: ${name} (nova aba)`}
       >
         <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
         Abrir no Canva
