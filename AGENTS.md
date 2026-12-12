@@ -6,11 +6,11 @@ Leia, nesta ordem:
 
 1. `README.md` — visão geral, stack, setup e convenções.
 2. `docs/PLANO_DE_ACAO.md` — fases, tarefas, critérios de aceite e progresso.
-3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D24).
+3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D57).
 
 ## Estado atual
 
-Projeto greenfield: somente documentação existe até o momento. A aplicação ainda não foi implementada. Comece pela **primeira tarefa não marcada** do plano e implemente uma tarefa por vez.
+Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. A aplicação está implementada, mas os fluxos de arquivos, eventos, cronograma, equipe e templates ainda dependem de conferência manual e smoke test em produção. Dívidas técnicas e inconsistências ficam em `docs/PENDENCIAS.md`.
 
 ## Regras de trabalho
 
@@ -29,6 +29,7 @@ Projeto greenfield: somente documentação existe até o momento. A aplicação 
 Ao concluir cada tarefa/fase:
 
 - Marque o checkbox correspondente em `docs/PLANO_DE_ACAO.md`.
+- Marque também o item em `docs/PENDENCIAS.md` quando a tarefa for de dívida técnica.
 - Atualize o mapa de progresso e o registro de checkpoints com data, validação e resultado.
 - Registre qualquer decisão arquitetural nova em `docs/DECISOES_ARQUITETURAIS.md`.
 

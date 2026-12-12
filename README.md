@@ -57,23 +57,26 @@ Integrações isoladas:
    tabela Activity  → histórico, feed e futuros webhooks
 ```
 
-Estrutura prevista:
+Estrutura atual:
 
 ```text
-app/(auth)/login
-app/(app)/{dashboard,solicitacoes,eventos,cronograma,equipe,biblioteca,templates}
-app/api/auth/[...nextauth]
-app/api/files/upload
-app/api/files/[id]/download
-app/actions/
-lib/{auth,db,storage,dates,labels}.ts
-lib/services/{requests,events,files,alerts,activity,templates}.ts
-lib/schemas/
-components/ui/        (shadcn)
-components/{requests,files,library,events,dashboard,schedule,team,templates}/
+src/
+  auth.ts, proxy.ts
+  app/(auth)/login
+  app/(app)/{dashboard,solicitacoes,eventos,cronograma,equipe,biblioteca,templates}
+  app/api/auth/[...nextauth]
+  app/api/files/upload
+  app/api/files/[id]/download
+  app/actions/
+  lib/{db,dates,labels,nav-items,storage,storage-client,utils}.ts
+  lib/services/{requests,events,files,alerts,dashboard,schedule,templates,users,...}.ts
+  lib/schemas/
+  components/ui/        (Button do shadcn + StateScreen próprio)
+  components/{auth,shell,dashboard,requests,files,library,events,schedule,team,templates}/
 prisma/{schema.prisma,seed.ts,seed-demo.ts,migrations/}
-tests/
-docs/{PLANO_DE_ACAO,DECISOES_ARQUITETURAIS,INTEGRACOES_FUTURAS}.md
+src/**/*.test.ts        (testes colocados junto ao código)
+docs/{PLANO_DE_ACAO,DECISOES_ARQUITETURAIS,INTEGRACOES_FUTURAS,PENDENCIAS,DASHBOARD_REBUILD}.md
+comunicacao.pen         (fonte do Pencil, versionada via Git LFS)
 ```
 
 A interface usa tokens CSS/shadcn, sem cores fixas nos componentes; os quadros das fases 1 a 6 estão no Pencil (`comunicacao.pen`) e `DESIGN.md` registra as decisões visuais. Convenção de idioma: interface em português, código em inglês.
@@ -97,15 +100,17 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 
 - Node.js 20+
 - pnpm
+- [Git LFS](https://git-lfs.com/) instalado (`git lfs install`). A fonte de design `comunicacao.pen` (~2 MB) é versionada via LFS; sem ele o clone recebe apenas o ponteiro.
 - Conta no [Neon](https://neon.tech/) (PostgreSQL)
 - Conta na [Vercel](https://vercel.com/) com um Blob store **privado** conectado ao projeto
 
 ## Configuração local
 
-1. Instale as dependências:
+1. Instale as dependências e baixe os arquivos versionados no LFS:
 
    ```bash
    pnpm install
+   git lfs pull
    ```
 
 2. Copie `.env.example` para `.env.local` e preencha as variáveis abaixo. O Prisma lê `.env` na raiz para migrations e seed; se preferir um único arquivo, use `.env`.
@@ -168,14 +173,21 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 
 | Rota | Finalidade |
 | --- | --- |
+| `/` | Redireciona para o dashboard |
 | `/login` | Autenticação e troca de senha |
 | `/dashboard` | Visão geral e alertas |
 | `/solicitacoes` | Lista com busca e filtros |
 | `/solicitacoes/nova` | Cadastro em seções (só o título é obrigatório) |
 | `/solicitacoes/[id]` | Detalhes, edição, observações e histórico |
 | `/eventos` | Programação da igreja |
+| `/eventos/nova` | Cadastro de evento (ADMIN/EDITOR) |
+| `/eventos/[id]` | Detalhes do evento e responsáveis por tipo de material |
+| `/eventos/[id]/editar` | Edição do evento (ADMIN/EDITOR) |
+| `/eventos/ministerios` | Cadastro e desativação de ministérios (ADMIN) |
 | `/cronograma` | Calendário mensal, semana e lista |
 | `/equipe` | Usuários, papéis e funções |
+| `/equipe/novo` | Cadastro de pessoa (ADMIN) |
+| `/equipe/[id]` | Edição de pessoa (ADMIN) |
 | `/biblioteca` | Arquivos produzidos |
 | `/templates` | Catálogo de modelos do Canva |
 | `/templates/novo` | Cadastro de template (ADMIN/EDITOR) |
@@ -204,3 +216,4 @@ As regras de prazo, alerta, numeração, validação, permissões e sugestões d
 - [Plano de ações e acompanhamento](docs/PLANO_DE_ACAO.md)
 - [Decisões arquiteturais](docs/DECISOES_ARQUITETURAIS.md)
 - [Integrações futuras (somente planejamento)](docs/INTEGRACOES_FUTURAS.md)
+- [Pendências técnicas (checklist)](docs/PENDENCIAS.md)
