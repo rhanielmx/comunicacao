@@ -6,17 +6,22 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
 
-export function EventErrorState({
-  error,
-  retry,
-  title,
-  description,
-}: {
+type ErrorStateProps = {
   error: unknown;
   retry: () => void;
   title: string;
   description: string;
-}) {
+  secondary: { href: string; label: string };
+};
+
+/** Fallback padrão de `error.tsx`: selo de erro, retry do Next e um caminho de volta. */
+export function ErrorState({
+  error,
+  retry,
+  title,
+  description,
+  secondary,
+}: ErrorStateProps) {
   useEffect(() => {
     if (process.env.NODE_ENV === "development") {
       console.error(error);
@@ -34,7 +39,7 @@ export function EventErrorState({
           Tentar novamente
         </Button>
       }
-      secondary={{ href: "/eventos", label: "Voltar para eventos" }}
+      secondary={secondary}
     />
   );
 }

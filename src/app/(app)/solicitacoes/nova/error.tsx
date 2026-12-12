@@ -1,6 +1,6 @@
 "use client";
 
-import { RequestErrorState } from "@/components/requests/request-error-state";
+import { ErrorState } from "@/components/ui/error-state";
 
 export default function NewRequestError({
   error,
@@ -10,13 +10,12 @@ export default function NewRequestError({
   retry: () => void;
 }) {
   return (
-    <RequestErrorState
+    <ErrorState
       error={error}
       retry={retry}
       title="Não foi possível carregar o formulário"
       description="Algumas opções não puderam ser carregadas. Tente novamente antes de preencher o pedido."
-      secondaryHref="/solicitacoes"
-      secondaryLabel="Voltar para solicitações"
+      secondary={{ href: "/solicitacoes", label: "Voltar para solicitações" }}
     />
   );
 }

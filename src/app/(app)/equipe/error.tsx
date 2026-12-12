@@ -1,6 +1,6 @@
 "use client";
 
-import { TeamErrorState } from "@/components/team/team-error-state";
+import { ErrorState } from "@/components/ui/error-state";
 
 export default function TeamError({
   error,
@@ -10,11 +10,12 @@ export default function TeamError({
   retry: () => void;
 }) {
   return (
-    <TeamErrorState
+    <ErrorState
       error={error}
       retry={retry}
       title="Não foi possível carregar a equipe"
       description="O carregamento falhou. Verifique sua conexão e tente novamente. Se o problema continuar, avise a administração."
+      secondary={{ href: "/equipe", label: "Voltar para equipe" }}
     />
   );
 }

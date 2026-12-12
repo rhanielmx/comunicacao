@@ -26,6 +26,14 @@ Fonte: **o ministério não tem fonte oficial**. Inter (corpo) e Inter Tight (ma
 ## Constraints
 Web responsiva: sidebar no desktop, drawer no celular. WCAG AA e alvos de toque ≥ 44 px. Corpo 14 px no desktop e 16 px no mobile. Movimento mínimo: animação só para confirmação/erro. Tokens CSS/shadcn; ícones outline de um único conjunto. Fuso `America/Fortaleza`; prazos date-only. Sem integrações externas no MVP. **Tema claro é o padrão; tema escuro é permitido, mas não é prioridade** — os tokens devem deixar essa porta aberta sem exigir telas escuras agora.
 
+## Estados de tela
+
+Toda rota com busca de dados tem um fallback de carregamento; toda falha de renderização cai num `ErrorState`; todo `[id]` inexistente cai num `not-found`. O padrão é único para não inventar um estado por tela:
+
+- **Carregando** — `src/app/(app)/loading.tsx` usa `LoadingState` (indicador + frase curta) e cobre as rotas internas. A biblioteca mantém um esqueleto próprio em `biblioteca/loading.tsx` por ter tabela e filtros.
+- **Erro** — cada `error.tsx` chama `ErrorState` (`components/ui/error-state.tsx`): selo de erro, `retry()` do Next 16 e um link de volta. Título e descrição ficam na rota.
+- **Não encontrado** — `not-found.tsx` no segmento `[id]` correspondente, mais um `src/app/not-found.tsx` para endereços desconhecidos, todos com `StateScreen` (`tone="danger"`) e uma única ação primária.
+
 ## Decisions log
 - 2026-11-27 — Home focada em acompanhar/criar solicitações — alinhada ao MVP (Fase 2 do plano).
 - 2026-11-27 — Voz mista (saudação humana, rótulos enxutos) — equipe interna, tarefas operacionais.
@@ -67,6 +75,7 @@ Web responsiva: sidebar no desktop, drawer no celular. WCAG AA e alvos de toque 
 - 2026-11-29 — Fases 3–6 passaram para o código com o mesmo vocabulário dos quadros; o dashboard trocou os dados de exemplo por services, e o cronograma passou a usar aritmética date-only em UTC para preservar prazos em `America/Fortaleza` (D49/D50). Nenhuma cor hex foi adicionada aos componentes.
 - 2026-11-29 — Fase 7 · templates desenhada no Pencil em nove quadros (`7.0`–`7.3`): abertura, catálogo desktop/mobile, estados de tela cheia, folha de estados, formulário e atalho no detalhe com estados. Catálogo é link-only (sem miniatura ou prévia), mantém **Biblioteca** no menu ao lado de **Templates**, usa rolagem simples e traz “Abrir no Canva” como botão de verdade na linha, com “Editar” como ação secundária. O atalho sugere até três modelos por `MaterialType` e palavras do título, com “Ver todos os templates”. Nenhum token ou cor nova; sidebar de 248 px, topbar só no mobile, corpo 14/16 px e alvos de 44 px reaproveitados.
 - 2026-11-29 — Auto-crítica dos quadros `7.0`–`7.3`: corrigidos o menu (Biblioteca não foi substituída por Templates) e as ações da tabela (texto simples trocado por botão “Abrir no Canva” e link “Editar”). Os PNGs foram exportados para `%LOCALAPPDATA%\Temp\opencode\fase7-previews`; este modelo não consegue ler imagens, então a conferência visual final depende da pessoa.
+- 2026-12-12 — Estados de tela unificados: `ErrorState` substitui os cinco `*-error-state` por rota, cada `error.tsx` fica só com título/descrição/link; `LoadingState` + `loading.tsx` no segmento `(app)` cobrem as rotas com fetch (a biblioteca mantém o esqueleto próprio); `src/app/not-found.tsx` cobre endereços desconhecidos e os `not-found.tsx` de `[id]` continuam por segmento. Classes de tabela e filtro saem para `lib/ui.ts`.
 
 ## Open questions
 - Arquivo da logo: nome/caminho final.
