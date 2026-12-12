@@ -1,0 +1,22 @@
+# Normaliza fim de linha pelo conteúdo detectado, independente do
+# core.autocrlf configurado em cada máquina.
+* text=auto
+
+# -----------------------------------------------------------------------------
+# Git LFS — fonte de design do Pencil (comunicacao.pen)
+# O arquivo é um JSON grande que muda inteiro a cada Ctrl+S. Sem LFS, cada
+# salvamento gera um blob novo no histórico e diffs ilegíveis.
+# Requer `git lfs install` uma vez por clone (e `git lfs pull` para baixar).
+# -----------------------------------------------------------------------------
+*.pen filter=lfs diff=lfs merge=lfs -text
+
+# -----------------------------------------------------------------------------
+# Binários: não passam por normalização de texto
+# -----------------------------------------------------------------------------
+*.ico binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.woff binary
+*.woff2 binary
