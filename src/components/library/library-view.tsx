@@ -17,6 +17,12 @@ import {
 } from "@/lib/schemas/files";
 import type { FileListItem } from "@/lib/services/files";
 import type { RequestFormOptions } from "@/lib/services/requests";
+import {
+  filterInputClassName,
+  filterLabelClassName,
+  tableCellClassName,
+  tableHeaderClassName,
+} from "@/lib/ui";
 
 type LibraryViewProps = {
   files: FileListItem[];
@@ -24,14 +30,6 @@ type LibraryViewProps = {
   options: RequestFormOptions;
   canMutate: boolean;
 };
-
-const filterLabelClassName =
-  "mb-1.5 block text-caption font-semibold uppercase tracking-caption text-text-muted";
-const filterInputClassName =
-  "h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-small text-text placeholder:text-text-placeholder focus-visible:border-focus";
-const headerClassName =
-  "h-10 px-3 text-left text-caption font-semibold uppercase tracking-caption text-text-muted";
-const cellClassName = "min-w-0 px-3 py-3 text-small text-text align-middle";
 
 function SelectFilter({
   label,
@@ -228,24 +226,24 @@ export function LibraryView({
               </colgroup>
               <thead className="border-b border-divider">
                 <tr>
-                  <th scope="col" className={headerClassName}>Arquivo</th>
-                  <th scope="col" className={headerClassName}>Solicitação</th>
-                  <th scope="col" className={headerClassName}>Tipo</th>
-                  <th scope="col" className={headerClassName}>Material</th>
-                  <th scope="col" className={headerClassName}>Enviado</th>
-                  <th scope="col" className={headerClassName}>Ações</th>
+                  <th scope="col" className={tableHeaderClassName}>Arquivo</th>
+                  <th scope="col" className={tableHeaderClassName}>Solicitação</th>
+                  <th scope="col" className={tableHeaderClassName}>Tipo</th>
+                  <th scope="col" className={tableHeaderClassName}>Material</th>
+                  <th scope="col" className={tableHeaderClassName}>Enviado</th>
+                  <th scope="col" className={tableHeaderClassName}>Ações</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((file) => (
                   <tr key={file.id} className="border-b border-divider last:border-b-0">
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <p className="break-words font-semibold text-text">{file.filename}</p>
                       <p className="mt-0.5 text-caption text-text-muted">
                         {formatFileSize(file.size)}
                       </p>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <Link
                         href={`/solicitacoes/${file.request?.id}`}
                         className="font-semibold text-focus hover:underline"
@@ -256,18 +254,18 @@ export function LibraryView({
                         {file.request?.title}
                       </p>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       {fileKindLabels[file.kind]}
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       {file.request
                         ? materialTypeLabels[
                             file.request.materialType as keyof typeof materialTypeLabels
                           ]
                         : "—"}
                     </td>
-                    <td className={cellClassName}>{file.createdAt}</td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>{file.createdAt}</td>
+                    <td className={tableCellClassName}>
                       <FileActions file={file} canMutate={canMutate} />
                     </td>
                   </tr>

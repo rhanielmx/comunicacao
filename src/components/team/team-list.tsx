@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/state-screen";
 import { userFunctionLabels } from "@/lib/labels";
 import type { TeamMember } from "@/lib/services/users";
+import { tableCellClassName, tableHeaderClassName } from "@/lib/ui";
 
 import {
   ActiveBadge,
@@ -25,9 +26,6 @@ type TeamListProps = {
   overloadThreshold: number;
 };
 
-const headerClassName =
-  "h-10 px-3 text-left text-caption font-semibold uppercase tracking-caption text-text-muted";
-const cellClassName = "min-w-0 px-3 py-3 text-small text-text align-middle";
 const editLinkClassName =
   "inline-flex min-h-11 items-center px-2 text-small font-semibold text-focus hover:underline";
 
@@ -127,22 +125,22 @@ export function TeamList({ users, canManage, overloadThreshold }: TeamListProps)
               </colgroup>
               <thead className="border-b border-divider">
                 <tr>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Nome e e-mail
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Papel
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Funções
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Situação
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Carga de trabalho
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Ações
                   </th>
                 </tr>
@@ -153,7 +151,7 @@ export function TeamList({ users, canManage, overloadThreshold }: TeamListProps)
                     key={user.id}
                     className="border-b border-divider last:border-b-0"
                   >
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <div className="flex min-w-0 flex-col gap-1">
                         <Link
                           href={`/equipe/${user.id}`}
@@ -169,22 +167,22 @@ export function TeamList({ users, canManage, overloadThreshold }: TeamListProps)
                         ) : null}
                       </div>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <RoleBadge role={user.role} />
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <TeamFunctions values={user.functions} />
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <ActiveBadge active={user.active} />
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <WorkloadBadge
                         count={user.activeRequestCount}
                         overloaded={user.overloaded}
                       />
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <TeamActions user={user} canManage={canManage} />
                     </td>
                   </tr>

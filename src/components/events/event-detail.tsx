@@ -4,6 +4,7 @@ import Link from "next/link";
 import { OverdueBadge, StatusBadge } from "@/components/requests/request-badges";
 import { Button } from "@/components/ui/button";
 import { ReadOnlyBanner, StateScreen } from "@/components/ui/state-screen";
+import { tableCellClassName, tableHeaderClassName } from "@/lib/ui";
 import { formatDate, formatTime } from "@/lib/dates";
 import { materialTypeLabels } from "@/lib/labels";
 import { alertKindLabels } from "@/lib/schemas/events";
@@ -183,7 +184,7 @@ export function EventDetail({
                           <th
                             key={header}
                             scope="col"
-                            className="h-10 px-3 text-left text-caption font-semibold uppercase tracking-caption text-text-muted"
+                            className={tableHeaderClassName}
                           >
                             {header}
                           </th>
@@ -208,13 +209,13 @@ export function EventDetail({
                             {request.title}
                           </Link>
                         </td>
-                        <td className="px-3 py-3 text-small text-text align-middle">
+                        <td className={tableCellClassName}>
                           {materialTypeLabels[request.materialType]}
                         </td>
-                        <td className="px-3 py-3 text-small text-text align-middle">
+                        <td className={tableCellClassName}>
                           {request.assignee?.name ?? "Sem responsável"}
                         </td>
-                        <td className="px-3 py-3 text-small text-text align-middle">
+                        <td className={tableCellClassName}>
                           {request.dueDate ? formatDate(request.dueDate) : "Sem prazo"}
                         </td>
                         <td className="px-3 py-3 align-middle">

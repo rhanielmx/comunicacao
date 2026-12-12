@@ -18,6 +18,12 @@ import type {
   RequestListItem,
   RequestFormOptions,
 } from "@/lib/services/requests";
+import {
+  filterInputClassName,
+  filterLabelClassName,
+  tableCellClassName,
+  tableHeaderClassName,
+} from "@/lib/ui";
 
 import { OverdueBadge, PriorityBadge, StatusBadge } from "./request-badges";
 
@@ -27,15 +33,6 @@ type RequestListProps = {
   options: RequestFormOptions;
   canMutate: boolean;
 };
-
-const headerClassName =
-  "h-10 px-3 text-left text-caption font-semibold uppercase tracking-caption text-text-muted";
-const cellClassName =
-  "min-w-0 px-3 py-3 text-small text-text align-middle";
-const filterLabelClassName =
-  "mb-1.5 block text-caption font-semibold uppercase tracking-caption text-text-muted";
-const filterInputClassName =
-  "h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-small text-text placeholder:text-text-placeholder focus-visible:border-focus";
 
 function SelectFilter({
   label,
@@ -266,19 +263,19 @@ export function RequestList({
               </colgroup>
               <thead className="border-b border-divider">
                 <tr>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Solicitação
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Responsável
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Prazo
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Prioridade
                   </th>
-                  <th scope="col" className={headerClassName}>
+                  <th scope="col" className={tableHeaderClassName}>
                     Status
                   </th>
                 </tr>
@@ -286,7 +283,7 @@ export function RequestList({
               <tbody>
                 {requests.map((request) => (
                   <tr key={request.id} className="border-b border-divider last:border-b-0">
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <div className="flex min-w-0 flex-col gap-1">
                         <span className="truncate text-caption font-semibold text-text-muted">
                           {request.code}
@@ -303,12 +300,12 @@ export function RequestList({
                         </span>
                       </div>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <span className="block truncate">
                         {request.assignee?.name ?? "Sem responsável"}
                       </span>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       {request.dueDate ? (
                         <span
                           className={
@@ -323,10 +320,10 @@ export function RequestList({
                         <span className="text-text-muted">Sem prazo</span>
                       )}
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <PriorityBadge priority={request.priority} />
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <div className="flex flex-wrap items-center gap-2">
                         <StatusBadge status={request.status} />
                         {request.overdue ? <OverdueBadge /> : null}

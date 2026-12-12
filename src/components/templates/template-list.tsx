@@ -13,6 +13,12 @@ import type {
   TemplateFormOptions,
   TemplateListItem,
 } from "@/lib/services/templates";
+import {
+  filterInputClassName,
+  filterLabelClassName,
+  tableCellClassName,
+  tableHeaderClassName,
+} from "@/lib/ui";
 
 import { TemplateActiveToggle } from "./template-actions";
 
@@ -23,14 +29,6 @@ type TemplateListProps = {
   canMutate: boolean;
   saved?: string;
 };
-
-const filterLabelClassName =
-  "mb-1.5 block text-caption font-semibold uppercase tracking-caption text-text-muted";
-const filterInputClassName =
-  "h-11 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-small text-text placeholder:text-text-placeholder focus-visible:border-focus";
-const headerClassName =
-  "h-10 px-3 text-left text-caption font-semibold uppercase tracking-caption text-text-muted";
-const cellClassName = "min-w-0 px-3 py-3 text-small text-text align-middle";
 
 function OpenCanvaButton({ url, name }: { url: string; name: string }) {
   return (
@@ -270,11 +268,11 @@ export function TemplateList({
               </colgroup>
               <thead className="border-b border-divider">
                 <tr>
-                  <th scope="col" className={headerClassName}>Template</th>
-                  <th scope="col" className={headerClassName}>Categoria</th>
-                  <th scope="col" className={headerClassName}>Tipo de material</th>
-                  <th scope="col" className={headerClassName}>Ministério</th>
-                  <th scope="col" className={headerClassName}>Ações</th>
+                  <th scope="col" className={tableHeaderClassName}>Template</th>
+                  <th scope="col" className={tableHeaderClassName}>Categoria</th>
+                  <th scope="col" className={tableHeaderClassName}>Tipo de material</th>
+                  <th scope="col" className={tableHeaderClassName}>Ministério</th>
+                  <th scope="col" className={tableHeaderClassName}>Ações</th>
                 </tr>
               </thead>
               <tbody>
@@ -283,7 +281,7 @@ export function TemplateList({
                     key={template.id}
                     className="border-b border-divider last:border-b-0"
                   >
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <div className="flex min-w-0 flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="truncate font-semibold text-text">
@@ -300,20 +298,20 @@ export function TemplateList({
                         </span>
                       </div>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <span className="block truncate">{template.category}</span>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <span className="block truncate">
                         {materialTypeLabels[template.materialType]}
                       </span>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <span className="block truncate">
                         {template.ministry?.name ?? "Sem ministério"}
                       </span>
                     </td>
-                    <td className={cellClassName}>
+                    <td className={tableCellClassName}>
                       <TemplateActions template={template} canMutate={canMutate} />
                     </td>
                   </tr>
