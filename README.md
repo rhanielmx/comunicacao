@@ -68,10 +68,10 @@ src/
   app/api/files/upload
   app/api/files/[id]/download
   app/actions/
-  lib/{db,dates,labels,nav-items,storage,storage-client,utils}.ts
+  lib/{db,dates,labels,nav-items,storage,storage-client,ui,presentation,utils}.ts
   lib/services/{requests,events,files,alerts,dashboard,schedule,templates,users,...}.ts
   lib/schemas/
-  components/ui/        (Button do shadcn + StateScreen próprio)
+  components/ui/        (Button do shadcn + StateScreen, ErrorState e LoadingState próprios)
   components/{auth,shell,dashboard,requests,files,library,events,schedule,team,templates}/
 prisma/{schema.prisma,seed.ts,seed-demo.ts,migrations/}
 src/**/*.test.ts        (testes colocados junto ao código)

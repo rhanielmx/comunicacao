@@ -8,6 +8,7 @@
 > de aceite e de `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 >
 > **Rodada 1:** T01–T05 concluídos em 2026-12-12.
+> **Rodada 2:** T07, T08, T11, T12 e T14 concluídos em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -54,13 +55,11 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 
 ## P1 — duplicação e camadas
 
-- [ ] **T07 · Unificar os componentes de erro** (M)
-  - Existem 5 `*-error-state.tsx` quase idênticos (`requests`, `events`, `team`, `schedule`, `templates`) e 9 `error.tsx` que só repetem título/descrição/rota.
-  - Aceite: um `components/ui/error-state.tsx` parametrizado; os 5 arquivos e os wrappers redundantes removidos; mensagens preservadas.
+- [x] **T07 · Unificar os componentes de erro** (M) — concluído em 2026-12-12.
+  - Criado `components/ui/error-state.tsx`; os 5 `*-error-state.tsx` foram removidos e os 9 `error.tsx` agora só passam título, descrição e link de volta. `retry()` do Next 16 preservado.
 
-- [ ] **T08 · Compartilhar estilos de tabela e filtro** (M)
-  - `headerClassName`, `cellClassName` e classes de input/filtro estão copiados em `request-list.tsx`, `team-list.tsx`, `event-list.tsx`, `template-list.tsx` e `library-view.tsx`.
-  - Aceite: constantes/componentes únicos em `components/ui/` (ou `lib/ui.ts`), sem classes hex e com os tokens do `DESIGN.md`.
+- [x] **T08 · Compartilhar estilos de tabela e filtro** (M) — concluído em 2026-12-12.
+  - `lib/ui.ts` concentra `tableHeaderClassName`, `tableCellClassName`, `filterLabelClassName` e `filterInputClassName`; as 5 listas e a tabela do detalhe de evento importam de lá. Nenhuma classe hex.
 
 - [ ] **T09 · Centralizar permissões e o boilerplate das actions** (M)
   - `canMutateRequests/Events/Templates/Files` e `canManageUsers` vivem em services diferentes; os 6 arquivos de `app/actions/` repetem `authorize()`, `failure()` e o tipo de estado.
@@ -70,21 +69,18 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
   - Só `lib/storage.ts` usa `import "server-only"`; `src/auth.ts` (NextAuth) convive com `src/lib/services/auth.ts` (credenciais); `AuthenticatedUser` redeclara `role` em vez de usar `Role` do Prisma.
   - Aceite: `server-only` em `db.ts` e nos services com Prisma; service renomeado (ex.: `credentials.ts`); tipo `Role` reaproveitado.
 
-- [ ] **T11 · Tirar `statusToneFor` do service de dados** (S)
-  - `services/dashboard.ts` é importado por `schedule-view.tsx` só para uma função de apresentação.
-  - Aceite: função em `lib/labels.ts`/`lib/presentation.ts`; `schedule-view` não importa mais `services/dashboard`.
+- [x] **T11 · Tirar `statusToneFor` do service de dados** (S) — concluído em 2026-12-12.
+  - `DashboardTone` e `statusToneFor` foram para `lib/presentation.ts`; `dashboard.ts` importa (e reexporta o tipo) e `schedule-view.tsx` não importa mais `services/dashboard`.
 
-- [ ] **T12 · Nomear o schema de download corretamente** (S)
-  - `download/route.ts` valida `{ id }` com `deleteFileSchema`.
-  - Aceite: `fileIdSchema` (ou equivalente) usado por download e delete.
+- [x] **T12 · Nomear o schema de download corretamente** (S) — concluído em 2026-12-12.
+  - `deleteFileSchema`/`DeleteFileInput` viraram `fileIdSchema`/`FileIdInput`, usados por download, action e service.
 
 - [ ] **T13 · Cobrir os pontos sem teste** (M)
   - Sem teste: `services/auth.ts`, `services/change-password.ts`, `services/files-rules.ts` (só indireto), `schemas/files.ts`, `schemas/schedule.ts`.
   - Aceite: regras de autenticação/troca de senha e validações cobertas; total sobe de 88 e a suíte segue sem banco.
 
-- [ ] **T14 · Padronizar estados de tela** (M)
-  - 19 páginas, mas 2 `loading.tsx`, 4 `not-found.tsx` e 9 `error.tsx`.
-  - Aceite: `loading.tsx` nas rotas com fetch e `not-found.tsx` em todo `[id]`; padrão documentado no `DESIGN.md`.
+- [x] **T14 · Padronizar estados de tela** (M) — concluído em 2026-12-12.
+  - `components/ui/loading-state.tsx` + `app/(app)/loading.tsx` cobrem as rotas internas (a biblioteca mantém o esqueleto próprio); `app/not-found.tsx` cobre endereços desconhecidos e os 4 `not-found.tsx` de `[id]` seguem por segmento. Padrão documentado em `DESIGN.md`.
 
 - [ ] **T15 · Dividir `services/events.ts` e `services/requests.ts`** (G)
   - 15,9 KB e 14,7 KB misturando queries, mutations, regras puras e formatação.
