@@ -6,7 +6,7 @@
 
 ## Estado atual no Pencil
 
-Arquivo `C:\Users\rhani\OneDrive\Documentos\Igreja\Comunicação\comunicacao.pen`, com as 78 variáveis registradas.
+Arquivo `comunicacao.pen`, na raiz do repositório, com as 78 variáveis registradas.
 
 Boards 1440×900:
 

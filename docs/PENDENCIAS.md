@@ -7,7 +7,7 @@
 > **Como usar:** uma tarefa por commit; marcar `[x]` somente depois do critério
 > de aceite e de `pnpm lint && pnpm typecheck && pnpm test && pnpm build`.
 >
-> **Rodada 1:** T01–T04 concluídos em 2026-12-12; T05 pendente de ação manual.
+> **Rodada 1:** T01–T05 concluídos em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -43,8 +43,9 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
   - `pnpm typecheck` agora roda `next typegen && tsc --noEmit`; `next-env.d.ts` continua ignorado, como recomenda a documentação do Next 16.
   - Validado removendo `next-env.d.ts` e `.next/types`: o comando regenera ambos e passa.
 
-- [ ] **T05 · Excluir `node_modules` e `.next` da sincronização do OneDrive** (S) — **ação manual**: não há equivalente em CLI; use Settings → Sync and backup → Choose folders, ou mova o projeto para fora do OneDrive.
-  - Aceite: pasta do projeto com esses diretórios ignorados pelo OneDrive e builds sem erro de lock.
+- [x] **T05 · Tirar o repositório da sincronização do OneDrive** (S) — concluído em 2026-12-12.
+  - Projeto movido de `C:\Users\rhani\OneDrive\Documentos\Igreja\Comunicação` para `C:\Projetos\comunicacao`; `node_modules` foi recriado no novo caminho e `.next` regenerado.
+  - Aceite: `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passam fora do OneDrive, sem lock e sem enviar `.env`/`node_modules` para a nuvem.
 
 - [ ] **T06 · Migrar o histórico do design para LFS (opcional)** (M)
   - O blob de 2 MB anterior ao LFS continua no histórico.
@@ -97,7 +98,7 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 - [ ] **T19 · Resolver o alias `@/hooks`** (S) — `components.json` aponta para pasta inexistente; remover o alias ou criar `src/hooks`.
 - [ ] **T20 · Esclarecer `pnpm-workspace.yaml`** (S) — arquivo sem `packages:` em repositório único; documentar que serve ao `allowBuilds` do pnpm 11 ou remover.
 - [ ] **T21 · Decidir sobre `.agents/` e `skills-lock.json`** (M) — ~60 arquivos de skills do agente versionados no repositório do produto; manter com nota no README ou remover do Git.
-- [ ] **T22 · Ajustar `docs/DASHBOARD_REBUILD.md`** (S) — usar caminho relativo para `comunicacao.pen` (hoje grava `C:\Users\...`) e linkar o documento no README.
+- [x] **T22 · Ajustar `docs/DASHBOARD_REBUILD.md`** (S) — concluído em 2026-12-12: caminho absoluto trocado por referência relativa e documento linkado no README.
 - [ ] **T23 · Corrigir a menção a shadcn/ui** (S) — o README anuncia shadcn/ui, mas só `Button` vem da lib; `state-screen.tsx` é caseiro.
 - [ ] **T24 · Documentar o design system no README** (S) — dizer que `src/app/globals.css` é a fonte dos tokens e que `design-sync.json` é um espelho manual (pode divergir).
 

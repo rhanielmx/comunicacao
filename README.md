@@ -106,10 +106,11 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 
 ## Configuração local
 
-1. Instale as dependências e baixe os arquivos versionados no LFS:
+1. Instale as dependências, gere o client do Prisma e baixe os arquivos versionados no LFS:
 
    ```bash
    pnpm install
+   pnpm db:generate
    git lfs pull
    ```
 
@@ -217,3 +218,4 @@ As regras de prazo, alerta, numeração, validação, permissões e sugestões d
 - [Decisões arquiteturais](docs/DECISOES_ARQUITETURAIS.md)
 - [Integrações futuras (somente planejamento)](docs/INTEGRACOES_FUTURAS.md)
 - [Pendências técnicas (checklist)](docs/PENDENCIAS.md)
+- [Reconstrução do dashboard (spec aplicada)](docs/DASHBOARD_REBUILD.md)
