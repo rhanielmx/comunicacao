@@ -1,12 +1,9 @@
 import { RequestStatus } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildMetrics,
-  dueToneFor,
-  relativeTime,
-  statusToneFor,
-} from "./dashboard";
+import { statusToneFor } from "@/lib/presentation";
+
+import { buildMetrics, dueToneFor, relativeTime } from "./dashboard";
 
 describe("dashboard — números derivados (D20)", () => {
   it("soma os status em cada grupo de métricas sem duplicar contagem", () => {

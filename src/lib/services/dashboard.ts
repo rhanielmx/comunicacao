@@ -13,11 +13,12 @@ import {
   materialTypeLabels,
   requestStatusLabels,
 } from "@/lib/labels";
+import { statusToneFor, type DashboardTone } from "@/lib/presentation";
 
 import { getAlerts, UPCOMING_WINDOW_DAYS } from "./alerts";
 import { FINAL_REQUEST_STATUSES, isRequestOverdue } from "./requests";
 
-export type DashboardTone = "danger" | "success" | "neutral" | "warn" | "soft";
+export type { DashboardTone };
 export type DueTone = "warn" | "primary" | "muted";
 
 export type DashboardMetric = {
@@ -67,22 +68,6 @@ export type DashboardData = {
   events: DashboardEventRow[];
   activities: DashboardActivityRow[];
 };
-
-const statusToneMap: Record<RequestStatus, DashboardTone> = {
-  RECEBIDO: "soft",
-  AGUARDANDO_INFORMACOES: "warn",
-  PLANEJADO: "neutral",
-  EM_PRODUCAO: "success",
-  EM_REVISAO: "neutral",
-  AJUSTES_SOLICITADOS: "warn",
-  PRONTO: "soft",
-  PUBLICADO: "soft",
-  CANCELADO: "neutral",
-};
-
-export function statusToneFor(status: RequestStatus): DashboardTone {
-  return statusToneMap[status];
-}
 
 export function dueToneFor(
   dueDate: Date | null,

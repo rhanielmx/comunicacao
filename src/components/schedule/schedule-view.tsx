@@ -8,7 +8,7 @@ import {
   StateScreen,
 } from "@/components/ui/state-screen";
 import { requestStatusLabels } from "@/lib/labels";
-import { statusToneFor, type DashboardTone } from "@/lib/services/dashboard";
+import { statusToneFor, type DashboardTone } from "@/lib/presentation";
 import type {
   ScheduleData,
   ScheduleDay,
