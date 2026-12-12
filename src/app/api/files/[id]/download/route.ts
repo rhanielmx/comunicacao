@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import {
   DOWNLOAD_URL_EXPIRATION_SECONDS,
-  deleteFileSchema,
+  fileIdSchema,
 } from "@/lib/schemas/files";
 import {
   canDownloadFiles,
@@ -27,7 +27,7 @@ export async function GET(
   }
 
   const { id } = await params;
-  const parsed = deleteFileSchema.safeParse({ id });
+  const parsed = fileIdSchema.safeParse({ id });
   if (!parsed.success) {
     return NextResponse.json({ error: "Arquivo inválido." }, { status: 400 });
   }

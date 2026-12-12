@@ -5,9 +5,9 @@ import { revalidatePath } from "next/cache";
 
 import { auth } from "@/auth";
 import {
-  deleteFileSchema,
+  fileIdSchema,
   registerFileSchema,
-  type DeleteFileInput,
+  type FileIdInput,
   type RegisterFileInput,
 } from "@/lib/schemas/files";
 import {
@@ -82,12 +82,12 @@ export async function registerFileAction(
 }
 
 export async function deleteFileAction(
-  input: DeleteFileInput,
+  input: FileIdInput,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const actor = await authorize();
   if ("error" in actor) return { ok: false, error: actor.error };
 
-  const parsed = deleteFileSchema.safeParse(input);
+  const parsed = fileIdSchema.safeParse(input);
   if (!parsed.success) {
     return { ok: false, error: "Arquivo inválido." };
   }

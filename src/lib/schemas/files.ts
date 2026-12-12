@@ -115,11 +115,11 @@ export function isPathnameForRegistration(
 
 export type RegisterFileInput = z.infer<typeof registerFileSchema>;
 
-export const deleteFileSchema = z.object({
+export const fileIdSchema = z.object({
   id: z.string().min(1),
 });
 
-export type DeleteFileInput = z.infer<typeof deleteFileSchema>;
+export type FileIdInput = z.infer<typeof fileIdSchema>;
 
 function paramValue(value: unknown): unknown {
   return Array.isArray(value) ? value[0] : value;

@@ -2,12 +2,12 @@ import { ActivityAction, type Prisma, type Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db";
 import {
-  deleteFileSchema,
+  fileIdSchema,
   isAllowedFileMimeType,
   isPathnameForRegistration,
   listFilesSchema,
   registerFileSchema,
-  type DeleteFileInput,
+  type FileIdInput,
   type ListFilesFilters,
   type RegisterFileInput,
 } from "@/lib/schemas/files";
@@ -186,12 +186,12 @@ export async function downloadUrlForFile(
 
 /** Remove no Blob antes de apagar o registro; nunca deixa URL privada no banco. */
 export async function deleteFile(
-  input: DeleteFileInput,
+  input: FileIdInput,
   actorId: string,
   role: Role,
 ): Promise<void> {
   assertCanMutate(role);
-  const { id } = deleteFileSchema.parse(input);
+  const { id } = fileIdSchema.parse(input);
 
   const file = await prisma.file.findUnique({
     where: { id },
