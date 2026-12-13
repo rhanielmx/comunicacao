@@ -4,8 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { TemplateList } from "@/components/templates/template-list";
 import { listTemplatesSchema } from "@/lib/schemas/templates";
+import { canMutateTemplates } from "@/lib/services/permissions";
 import {
-  canMutateTemplates,
   listTemplateFormOptions,
   listTemplates,
 } from "@/lib/services/templates";

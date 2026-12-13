@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { TeamAccessDenied } from "@/components/team/team-access-denied";
 import { TeamForm } from "@/components/team/team-form";
-import { canManageUsers } from "@/lib/services/users";
+import { canManageUsers } from "@/lib/services/permissions";
 
 export const instant = false;
 

@@ -17,9 +17,7 @@ import {
   getBlobMetadata,
 } from "@/lib/storage";
 
-import { canMutateFiles } from "./files-rules";
-
-export { canMutateFiles, canDownloadFiles } from "./files-rules";
+import { canMutateFiles } from "./permissions";
 
 export class FileForbiddenError extends Error {
   constructor() {

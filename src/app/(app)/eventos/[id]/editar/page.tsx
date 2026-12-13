@@ -12,11 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
 import { formatTime } from "@/lib/dates";
-import {
-  canMutateEvents,
-  getEvent,
-  listEventFormOptions,
-} from "@/lib/services/events";
+import { getEvent, listEventFormOptions } from "@/lib/services/events";
+import { canMutateEvents } from "@/lib/services/permissions";
 
 export const instant = false;
 

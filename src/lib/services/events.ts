@@ -21,6 +21,8 @@ import {
   type UpdateMinistryInput,
 } from "@/lib/schemas/events";
 
+import { canMutateEvents, canMutateMinistries } from "./permissions";
+
 export class EventForbiddenError extends Error {
   constructor() {
     super("Você não tem permissão para alterar eventos.");
@@ -57,14 +59,6 @@ export class MinistryConflictError extends Error {
 }
 
 export type MutationActor = { id?: string; role: Role };
-
-export function canMutateEvents(role: Role): boolean {
-  return role === "ADMIN" || role === "EDITOR";
-}
-
-export function canMutateMinistries(role: Role): boolean {
-  return role === "ADMIN";
-}
 
 function assertEventRole(actor: MutationActor): void {
   if (!canMutateEvents(actor.role)) throw new EventForbiddenError();

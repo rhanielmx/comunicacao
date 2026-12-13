@@ -5,10 +5,8 @@ import {
   DOWNLOAD_URL_EXPIRATION_SECONDS,
   fileIdSchema,
 } from "@/lib/schemas/files";
-import {
-  canDownloadFiles,
-  downloadUrlForFile,
-} from "@/lib/services/files";
+import { downloadUrlForFile } from "@/lib/services/files";
+import { canDownloadFiles } from "@/lib/services/permissions";
 
 /** Nunca devolve a URL privada: apenas redireciona para um link assinado curto. */
 export async function GET(

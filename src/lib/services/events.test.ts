@@ -2,8 +2,6 @@ import { ActivityAction, MaterialType } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 
 import {
-  canMutateEvents,
-  canMutateMinistries,
   eventHasResponsible,
   eventStartsAt,
   groupEventResponsibles,
@@ -11,18 +9,6 @@ import {
 } from "./events";
 
 describe("serviço de eventos e ministérios", () => {
-  it("limita a edição de eventos a ADMIN e EDITOR", () => {
-    expect(canMutateEvents("ADMIN")).toBe(true);
-    expect(canMutateEvents("EDITOR")).toBe(true);
-    expect(canMutateEvents("VIEWER")).toBe(false);
-  });
-
-  it("limita a edição de ministérios a ADMIN", () => {
-    expect(canMutateMinistries("ADMIN")).toBe(true);
-    expect(canMutateMinistries("EDITOR")).toBe(false);
-    expect(canMutateMinistries("VIEWER")).toBe(false);
-  });
-
   it("gera slug sem acento e com hífens", () => {
     expect(slugify("Ministério Infantil")).toBe("ministerio-infantil");
     expect(slugify("  UPA / Jovens!  ")).toBe("upa-jovens");

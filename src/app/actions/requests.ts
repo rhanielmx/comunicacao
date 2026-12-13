@@ -3,36 +3,28 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  readFormId,
+  validationError,
+  type ActionState,
+} from "@/lib/actions";
 import {
   createRequestSchema,
   updateRequestSchema,
 } from "@/lib/schemas/requests";
+import { canMutateRequests } from "@/lib/services/permissions";
 import {
   AssigneeNotFoundError,
-  canMutateRequests,
   createRequest,
   RequestNotFoundError,
   updateRequest,
 } from "@/lib/services/requests";
 
-export type RequestActionState = {
-  error?: string;
-  success?: string;
-} | null;
+export type RequestActionState = ActionState;
 
-async function authorize(): Promise<
-  { userId: string } | { error: string }
-> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canMutateRequests(session.user.role)) {
-    return { error: "Você não tem permissão para alterar solicitações." };
-  }
-  return { userId: session.user.id };
-}
+const FORBIDDEN_MESSAGE = "Você não tem permissão para alterar solicitações.";
 
 function failure(error: unknown): RequestActionState {
   if (error instanceof RequestNotFoundError) {
@@ -49,8 +41,8 @@ export async function createRequestAction(
   _previous: RequestActionState,
   formData: FormData,
 ): Promise<RequestActionState> {
-  const actor = await authorize();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateRequests, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = createRequestSchema.safeParse({
     title: formData.get("title"),
@@ -67,11 +59,7 @@ export async function createRequestAction(
     assigneeId: formData.get("assigneeId"),
   });
 
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   let request;
   try {
@@ -88,13 +76,11 @@ export async function updateRequestAction(
   _previous: RequestActionState,
   formData: FormData,
 ): Promise<RequestActionState> {
-  const actor = await authorize();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateRequests, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Solicitação não encontrada." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Solicitação não encontrada." };
 
   const parsed = updateRequestSchema.safeParse({
     title: formData.get("title"),
@@ -112,11 +98,7 @@ export async function updateRequestAction(
     status: formData.get("status"),
   });
 
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
     await updateRequest(id, parsed.data, actor.userId);

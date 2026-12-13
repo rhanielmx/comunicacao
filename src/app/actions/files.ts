@@ -1,9 +1,12 @@
 "use server";
 
-import type { Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  validationError,
+} from "@/lib/actions";
 import {
   fileIdSchema,
   registerFileSchema,
@@ -12,7 +15,6 @@ import {
 } from "@/lib/schemas/files";
 import {
   BlobUploadNotFoundError,
-  canMutateFiles,
   deleteFile,
   FileForbiddenError,
   FileMetadataMismatchError,
@@ -20,23 +22,13 @@ import {
   registerFile,
   RequestForFileNotFoundError,
 } from "@/lib/services/files";
+import { canMutateFiles } from "@/lib/services/permissions";
 
 export type FileActionResult =
   | { ok: true; file: { id: string; filename: string; kind: string } }
   | { ok: false; error: string };
 
-async function authorize(): Promise<
-  { userId: string; role: Role } | { error: string }
-> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canMutateFiles(session.user.role)) {
-    return { error: "Você não tem permissão para alterar arquivos." };
-  }
-  return { userId: session.user.id, role: session.user.role };
-}
+const FORBIDDEN_MESSAGE = "Você não tem permissão para alterar arquivos.";
 
 function failure(error: unknown): FileActionResult {
   if (error instanceof FileForbiddenError) return { ok: false, error: error.message };
@@ -57,15 +49,13 @@ function failure(error: unknown): FileActionResult {
 export async function registerFileAction(
   input: RegisterFileInput,
 ): Promise<FileActionResult> {
-  const actor = await authorize();
-  if ("error" in actor) return { ok: false, error: actor.error };
+  const actor = await authorize(canMutateFiles, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { ok: false, error: actor.error };
 
   const parsed = registerFileSchema.safeParse(input);
   if (!parsed.success) {
-    return {
-      ok: false,
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados do arquivo.",
-    };
+    const { error } = validationError(parsed.error, "Verifique os dados do arquivo.");
+    return { ok: false, error };
   }
 
   try {
@@ -84,8 +74,8 @@ export async function registerFileAction(
 export async function deleteFileAction(
   input: FileIdInput,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  const actor = await authorize();
-  if ("error" in actor) return { ok: false, error: actor.error };
+  const actor = await authorize(canMutateFiles, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { ok: false, error: actor.error };
 
   const parsed = fileIdSchema.safeParse(input);
   if (!parsed.success) {

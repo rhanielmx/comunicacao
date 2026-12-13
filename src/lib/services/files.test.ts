@@ -14,8 +14,6 @@ import {
   type UploadClientPayload,
 } from "@/lib/schemas/files";
 
-import { canDownloadFiles, canMutateFiles } from "./files-rules";
-
 const validPayload: UploadClientPayload = {
   requestId: "request-1",
   kind: FileKind.ANEXO,
@@ -25,18 +23,6 @@ const validPayload: UploadClientPayload = {
 };
 
 describe("regras de arquivos", () => {
-  it("só ADMIN e EDITOR podem enviar ou excluir", () => {
-    expect(canMutateFiles("ADMIN")).toBe(true);
-    expect(canMutateFiles("EDITOR")).toBe(true);
-    expect(canMutateFiles("VIEWER")).toBe(false);
-  });
-
-  it("qualquer papel autenticado pode baixar", () => {
-    expect(canDownloadFiles("ADMIN")).toBe(true);
-    expect(canDownloadFiles("EDITOR")).toBe(true);
-    expect(canDownloadFiles("VIEWER")).toBe(true);
-  });
-
   it("aceita apenas tipos de arquivo previstos", () => {
     expect(isAllowedFileMimeType("video/mp4")).toBe(true);
     expect(isAllowedFileMimeType("application/pdf")).toBe(true);

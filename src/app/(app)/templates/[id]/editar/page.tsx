@@ -10,8 +10,8 @@ import {
 } from "@/components/templates/template-form";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
+import { canMutateTemplates } from "@/lib/services/permissions";
 import {
-  canMutateTemplates,
   getTemplate,
   listTemplateFormOptions,
 } from "@/lib/services/templates";

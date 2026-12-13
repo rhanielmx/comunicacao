@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   activeWorkloadByAssignee,
-  canManageUsers,
   isOverloaded,
   OVERLOAD_THRESHOLD,
   userChangesForActivity,
@@ -12,12 +11,6 @@ import {
 } from "./users";
 
 describe("regras da equipe", () => {
-  it("só ADMIN pode alterar usuários e papéis", () => {
-    expect(canManageUsers("ADMIN")).toBe(true);
-    expect(canManageUsers("EDITOR")).toBe(false);
-    expect(canManageUsers("VIEWER")).toBe(false);
-  });
-
   it("conta carga ativa por responsável, ignorando status final", () => {
     const groups: WorkloadGroup[] = [
       { assigneeId: "ana", status: RequestStatus.RECEBIDO, _count: 2 },

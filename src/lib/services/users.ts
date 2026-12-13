@@ -2,7 +2,6 @@ import {
   ActivityAction,
   Prisma,
   RequestStatus,
-  Role,
   UserFunction,
 } from "@prisma/client";
 
@@ -30,11 +29,6 @@ export class DuplicateUserEmailError extends Error {
     super("Já existe uma pessoa com este e-mail.");
     this.name = "DuplicateUserEmailError";
   }
-}
-
-/** D2: papel é global; só ADMIN pode alterar a equipe (F6.1). */
-export function canManageUsers(role: Role): boolean {
-  return role === "ADMIN";
 }
 
 /** Limite de sobrecarga é regra de serviço, não decisão da interface. */

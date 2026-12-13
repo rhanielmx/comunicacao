@@ -2,37 +2,30 @@
 
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  readFormId,
+  validationError,
+  type ActionState,
+} from "@/lib/actions";
 import {
   createMinistrySchema,
   updateMinistrySchema,
 } from "@/lib/schemas/events";
+import { canMutateMinistries } from "@/lib/services/permissions";
 import {
-  canMutateMinistries,
   createMinistry,
   deleteMinistry,
   MinistryConflictError,
   MinistryForbiddenError,
   MinistryNotFoundError,
   updateMinistry,
-  type MutationActor,
 } from "@/lib/services/events";
 
-export type MinistryActionState = {
-  error?: string;
-  success?: string;
-} | null;
+export type MinistryActionState = ActionState;
 
-async function authorizeMinistry(): Promise<MutationActor | { error: string }> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canMutateMinistries(session.user.role)) {
-    return { error: "Somente a administração pode alterar ministérios." };
-  }
-  return { id: session.user.id, role: session.user.role };
-}
+const FORBIDDEN_MESSAGE = "Somente a administração pode alterar ministérios.";
 
 function failure(error: unknown): MinistryActionState {
   if (
@@ -50,21 +43,20 @@ export async function createMinistryAction(
   _previous: MinistryActionState,
   formData: FormData,
 ): Promise<MinistryActionState> {
-  const actor = await authorizeMinistry();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateMinistries, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = createMinistrySchema.safeParse({
     name: formData.get("name"),
     slug: formData.get("slug"),
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
-    await createMinistry(parsed.data, actor);
+    await createMinistry(parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -78,13 +70,11 @@ export async function updateMinistryAction(
   _previous: MinistryActionState,
   formData: FormData,
 ): Promise<MinistryActionState> {
-  const actor = await authorizeMinistry();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateMinistries, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Ministério não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Ministério não encontrado." };
 
   const parsed = updateMinistrySchema.safeParse({
     id,
@@ -92,14 +82,13 @@ export async function updateMinistryAction(
     slug: formData.get("slug"),
     active: formData.get("active") ?? undefined,
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
-    await updateMinistry(id, parsed.data, actor);
+    await updateMinistry(id, parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -113,16 +102,14 @@ export async function deleteMinistryAction(
   _previous: MinistryActionState,
   formData: FormData,
 ): Promise<MinistryActionState> {
-  const actor = await authorizeMinistry();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateMinistries, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Ministério não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Ministério não encontrado." };
 
   try {
-    await deleteMinistry(id, actor);
+    await deleteMinistry(id, { id: actor.userId, role: actor.role });
   } catch (error) {
     return failure(error);
   }

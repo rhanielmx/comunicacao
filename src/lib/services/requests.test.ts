@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   activityActionsForChanges,
-  canMutateRequests,
   changesForActivity,
   hasRequestFormOptions,
   isRequestOnlyTitle,
@@ -21,12 +20,6 @@ import {
 const now = new Date("2026-11-29T12:00:00.000Z");
 
 describe("regras de solicitação", () => {
-  it("só ADMIN e EDITOR podem alterar", () => {
-    expect(canMutateRequests("ADMIN")).toBe(true);
-    expect(canMutateRequests("EDITOR")).toBe(true);
-    expect(canMutateRequests("VIEWER")).toBe(false);
-  });
-
   it("não considera atraso sem prazo", () => {
     expect(isRequestOverdue({ dueDate: null, status: "RECEBIDO" }, now)).toBe(false);
   });

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { ScheduleView } from "@/components/schedule/schedule-view";
 import { scheduleSearchParamsSchema } from "@/lib/schemas/schedule";
-import { canMutateRequests } from "@/lib/services/requests";
+import { canMutateRequests } from "@/lib/services/permissions";
 import {
   anchorFromToday,
   getScheduleData,

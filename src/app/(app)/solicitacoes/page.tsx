@@ -4,11 +4,8 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { RequestList } from "@/components/requests/request-list";
 import { listRequestsSchema } from "@/lib/schemas/requests";
-import {
-  canMutateRequests,
-  listRequests,
-  listRequestFormOptions,
-} from "@/lib/services/requests";
+import { canMutateRequests } from "@/lib/services/permissions";
+import { listRequests, listRequestFormOptions } from "@/lib/services/requests";
 
 // Dados da lista usam new Date() em America/Fortaleza: rota bloqueante por requisição.
 export const instant = false;

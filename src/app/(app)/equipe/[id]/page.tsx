@@ -8,7 +8,8 @@ import {
   TeamForm,
   type TeamFormValues,
 } from "@/components/team/team-form";
-import { canManageUsers, getUser, UserNotFoundError } from "@/lib/services/users";
+import { canManageUsers } from "@/lib/services/permissions";
+import { getUser, UserNotFoundError } from "@/lib/services/users";
 
 export const instant = false;
 

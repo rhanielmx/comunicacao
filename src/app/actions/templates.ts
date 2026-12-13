@@ -3,16 +3,21 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  readFormId,
+  validationError,
+  type ActionState,
+} from "@/lib/actions";
 import {
   createTemplateSchema,
   setTemplateActiveSchema,
   updateTemplateSchema,
 } from "@/lib/schemas/templates";
+import { canMutateTemplates } from "@/lib/services/permissions";
 import {
-  canMutateTemplates,
   createTemplate,
-  type MutationActor,
   setTemplateActive,
   TemplateForbiddenError,
   TemplateMinistryNotFoundError,
@@ -20,21 +25,9 @@ import {
   updateTemplate,
 } from "@/lib/services/templates";
 
-export type TemplateActionState = {
-  error?: string;
-  success?: string;
-} | null;
+export type TemplateActionState = ActionState;
 
-async function authorize(): Promise<MutationActor | { error: string }> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canMutateTemplates(session.user.role)) {
-    return { error: "Você não tem permissão para alterar templates." };
-  }
-  return { id: session.user.id, role: session.user.role };
-}
+const FORBIDDEN_MESSAGE = "Você não tem permissão para alterar templates.";
 
 function failure(error: unknown): TemplateActionState {
   if (
@@ -57,8 +50,8 @@ export async function createTemplateAction(
   _previous: TemplateActionState,
   formData: FormData,
 ): Promise<TemplateActionState> {
-  const actor = await authorize();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateTemplates, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = createTemplateSchema.safeParse({
     name: formData.get("name"),
@@ -69,14 +62,13 @@ export async function createTemplateAction(
     ministryId: formData.get("ministryId"),
     active: formData.get("active"),
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
-    await createTemplate(parsed.data, actor);
+    await createTemplate(parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -88,13 +80,11 @@ export async function updateTemplateAction(
   _previous: TemplateActionState,
   formData: FormData,
 ): Promise<TemplateActionState> {
-  const actor = await authorize();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateTemplates, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Template não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Template não encontrado." };
 
   const parsed = updateTemplateSchema.safeParse({
     id,
@@ -106,14 +96,13 @@ export async function updateTemplateAction(
     ministryId: formData.get("ministryId"),
     active: formData.get("active"),
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
-    await updateTemplate(id, parsed.data, actor);
+    await updateTemplate(id, parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -126,8 +115,8 @@ export async function setTemplateActiveAction(
   _previous: TemplateActionState,
   formData: FormData,
 ): Promise<TemplateActionState> {
-  const actor = await authorize();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateTemplates, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = setTemplateActiveSchema.safeParse({
     id: formData.get("id"),
@@ -138,7 +127,10 @@ export async function setTemplateActiveAction(
   }
 
   try {
-    await setTemplateActive(parsed.data, actor);
+    await setTemplateActive(parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }

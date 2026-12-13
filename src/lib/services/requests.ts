@@ -5,7 +5,6 @@ import {
   Priority,
   Prisma,
   RequestStatus,
-  Role,
 } from "@prisma/client";
 
 import { toDateOnly, todayISODate } from "@/lib/dates";
@@ -46,10 +45,6 @@ export const FINAL_REQUEST_STATUSES: RequestStatus[] = [
   RequestStatus.PUBLICADO,
   RequestStatus.CANCELADO,
 ];
-
-export function canMutateRequests(role: Role): boolean {
-  return role === "ADMIN" || role === "EDITOR";
-}
 
 export function isRequestOverdue(
   request: { dueDate: Date | null; status: RequestStatus },

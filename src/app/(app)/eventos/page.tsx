@@ -5,12 +5,11 @@ import { auth } from "@/auth";
 import { EventList } from "@/components/events/event-list";
 import { listEventsSchema } from "@/lib/schemas/events";
 import { getAlerts } from "@/lib/services/alerts";
+import { listEvents, listMinistries } from "@/lib/services/events";
 import {
   canMutateEvents,
   canMutateMinistries,
-  listEvents,
-  listMinistries,
-} from "@/lib/services/events";
+} from "@/lib/services/permissions";
 
 // Alertas usam new Date() em America/Fortaleza: rota bloqueante por requisição.
 export const instant = false;

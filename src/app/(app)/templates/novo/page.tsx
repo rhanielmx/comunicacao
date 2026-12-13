@@ -7,7 +7,8 @@ import { auth } from "@/auth";
 import { TemplateForm } from "@/components/templates/template-form";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
-import { canMutateTemplates, listTemplateFormOptions } from "@/lib/services/templates";
+import { canMutateTemplates } from "@/lib/services/permissions";
+import { listTemplateFormOptions } from "@/lib/services/templates";
 
 export const instant = false;
 

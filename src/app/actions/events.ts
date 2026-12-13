@@ -3,37 +3,32 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  readFormId,
+  validationError,
+  type ActionState,
+} from "@/lib/actions";
 import {
   createEventSchema,
   updateEventSchema,
 } from "@/lib/schemas/events";
 import {
   canMutateEvents,
+} from "@/lib/services/permissions";
+import {
   createEvent,
   deleteEvent,
   EventForbiddenError,
   EventNotFoundError,
   MinistryNotFoundError,
   updateEvent,
-  type MutationActor,
 } from "@/lib/services/events";
 
-export type EventActionState = {
-  error?: string;
-  success?: string;
-} | null;
+export type EventActionState = ActionState;
 
-async function authorizeEvent(): Promise<MutationActor | { error: string }> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canMutateEvents(session.user.role)) {
-    return { error: "Você não tem permissão para alterar eventos." };
-  }
-  return { id: session.user.id, role: session.user.role };
-}
+const FORBIDDEN_MESSAGE = "Você não tem permissão para alterar eventos.";
 
 function failure(error: unknown): EventActionState {
   if (error instanceof EventForbiddenError || error instanceof EventNotFoundError) {
@@ -50,8 +45,8 @@ export async function createEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const actor = await authorizeEvent();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateEvents, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = createEventSchema.safeParse({
     title: formData.get("title"),
@@ -62,15 +57,14 @@ export async function createEventAction(
     description: formData.get("description"),
     ministryId: formData.get("ministryId"),
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   let event;
   try {
-    event = await createEvent(parsed.data, actor);
+    event = await createEvent(parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -83,13 +77,11 @@ export async function updateEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const actor = await authorizeEvent();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateEvents, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Evento não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Evento não encontrado." };
 
   const parsed = updateEventSchema.safeParse({
     id,
@@ -101,14 +93,13 @@ export async function updateEventAction(
     description: formData.get("description"),
     ministryId: formData.get("ministryId"),
   });
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
-    await updateEvent(id, parsed.data, actor);
+    await updateEvent(id, parsed.data, {
+      id: actor.userId,
+      role: actor.role,
+    });
   } catch (error) {
     return failure(error);
   }
@@ -122,16 +113,14 @@ export async function deleteEventAction(
   _previous: EventActionState,
   formData: FormData,
 ): Promise<EventActionState> {
-  const actor = await authorizeEvent();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canMutateEvents, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Evento não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Evento não encontrado." };
 
   try {
-    await deleteEvent(id, actor);
+    await deleteEvent(id, { id: actor.userId, role: actor.role });
   } catch (error) {
     return failure(error);
   }

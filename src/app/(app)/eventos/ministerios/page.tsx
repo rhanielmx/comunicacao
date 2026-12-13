@@ -6,7 +6,8 @@ import { auth } from "@/auth";
 import { MinistryManager } from "@/components/events/ministry-manager";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
-import { canMutateMinistries, listMinistries } from "@/lib/services/events";
+import { listMinistries } from "@/lib/services/events";
+import { canMutateMinistries } from "@/lib/services/permissions";
 
 export default async function MinistriesPage() {
   const session = await auth();

@@ -7,8 +7,8 @@ import { auth } from "@/auth";
 import { RequestForm } from "@/components/requests/request-form";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
+import { canMutateRequests } from "@/lib/services/permissions";
 import {
-  canMutateRequests,
   hasRequestFormOptions,
   listRequestFormOptions,
 } from "@/lib/services/requests";

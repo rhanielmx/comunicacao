@@ -2,15 +2,21 @@
 
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/auth";
+import {
+  authorize,
+  isDenied,
+  readFormId,
+  validationError,
+  type ActionState,
+} from "@/lib/actions";
 import {
   createUserSchema,
   setUserActiveSchema,
   updateUserSchema,
 } from "@/lib/schemas/users";
+import { canManageUsers } from "@/lib/services/permissions";
 import {
   activateUser,
-  canManageUsers,
   createUser,
   deactivateUser,
   DuplicateUserEmailError,
@@ -18,23 +24,9 @@ import {
   UserNotFoundError,
 } from "@/lib/services/users";
 
-export type UserActionState = {
-  error?: string;
-  success?: string;
-} | null;
+export type UserActionState = ActionState;
 
-async function authorizeAdmin(): Promise<
-  { userId: string } | { error: string }
-> {
-  const session = await auth();
-  if (!session?.user?.id) {
-    return { error: "Sua sessão expirou. Entre novamente." };
-  }
-  if (!canManageUsers(session.user.role)) {
-    return { error: "Somente a administração pode alterar a equipe." };
-  }
-  return { userId: session.user.id };
-}
+const FORBIDDEN_MESSAGE = "Somente a administração pode alterar a equipe.";
 
 function failure(error: unknown): UserActionState {
   if (error instanceof UserNotFoundError) {
@@ -52,8 +44,8 @@ export async function createUserAction(
   _previous: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  const actor = await authorizeAdmin();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canManageUsers, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = createUserSchema.safeParse({
     name: formData.get("name"),
@@ -64,11 +56,7 @@ export async function createUserAction(
     active: formData.get("active"),
   });
 
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
     await createUser(parsed.data, actor.userId);
@@ -87,13 +75,11 @@ export async function updateUserAction(
   _previous: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  const actor = await authorizeAdmin();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canManageUsers, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
-  const id = formData.get("id");
-  if (typeof id !== "string" || id === "") {
-    return { error: "Usuário não encontrado." };
-  }
+  const id = readFormId(formData);
+  if (!id) return { error: "Usuário não encontrado." };
 
   const parsed = updateUserSchema.safeParse({
     name: formData.get("name"),
@@ -104,11 +90,7 @@ export async function updateUserAction(
     active: formData.get("active"),
   });
 
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Verifique os dados informados.",
-    };
-  }
+  if (!parsed.success) return validationError(parsed.error);
 
   try {
     await updateUser(id, parsed.data, actor.userId);
@@ -132,16 +114,14 @@ export async function setUserActiveAction(
   _previous: UserActionState,
   formData: FormData,
 ): Promise<UserActionState> {
-  const actor = await authorizeAdmin();
-  if ("error" in actor) return { error: actor.error };
+  const actor = await authorize(canManageUsers, FORBIDDEN_MESSAGE);
+  if (isDenied(actor)) return { error: actor.error };
 
   const parsed = setUserActiveSchema.safeParse({
     id: formData.get("id"),
     active: formData.get("active"),
   });
-  if (!parsed.success) {
-    return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-  }
+  if (!parsed.success) return validationError(parsed.error, "Dados inválidos.");
 
   try {
     if (parsed.data.active) {

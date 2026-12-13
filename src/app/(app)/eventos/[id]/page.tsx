@@ -4,11 +4,8 @@ import { connection } from "next/server";
 import { auth } from "@/auth";
 import { EventDetail } from "@/components/events/event-detail";
 import { getAlerts } from "@/lib/services/alerts";
-import {
-  canMutateEvents,
-  getEvent,
-  groupEventResponsibles,
-} from "@/lib/services/events";
+import { getEvent, groupEventResponsibles } from "@/lib/services/events";
+import { canMutateEvents } from "@/lib/services/permissions";
 
 // Alertas usam new Date() em America/Fortaleza: rota bloqueante por requisição.
 export const instant = false;

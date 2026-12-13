@@ -8,8 +8,8 @@ import { RequestDetail } from "@/components/requests/request-detail";
 import type { RequestFormValues } from "@/components/requests/request-form";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
+import { canMutateRequests } from "@/lib/services/permissions";
 import {
-  canMutateRequests,
   getRequest,
   isRequestOverdue,
   isRequestOnlyTitle,

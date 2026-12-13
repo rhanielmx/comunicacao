@@ -2,7 +2,6 @@ import { MaterialType } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 
 import {
-  canMutateTemplates,
   suggestTemplatesForRequest,
   type TemplateSuggestionSource,
 } from "./templates";
@@ -26,12 +25,6 @@ function makeTemplate(
 }
 
 describe("catálogo de templates", () => {
-  it("só ADMIN e EDITOR alteram o catálogo", () => {
-    expect(canMutateTemplates("ADMIN")).toBe(true);
-    expect(canMutateTemplates("EDITOR")).toBe(true);
-    expect(canMutateTemplates("VIEWER")).toBe(false);
-  });
-
   it("coloca o mesmo tipo de material antes das correspondências por palavra", () => {
     const suggestions = suggestTemplatesForRequest(
       { title: "Arte do culto de domingo", materialType: MaterialType.ARTE },

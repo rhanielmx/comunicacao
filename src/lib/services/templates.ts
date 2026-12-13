@@ -13,6 +13,8 @@ import {
   type UpdateTemplateInput,
 } from "@/lib/schemas/templates";
 
+import { canMutateTemplates } from "./permissions";
+
 export class TemplateForbiddenError extends Error {
   constructor() {
     super("Você não tem permissão para alterar templates.");
@@ -38,10 +40,6 @@ export type MutationActor = {
   id: string;
   role: Role;
 };
-
-export function canMutateTemplates(role: Role): boolean {
-  return role === "ADMIN" || role === "EDITOR";
-}
 
 function assertTemplateRole(actor: MutationActor) {
   if (!canMutateTemplates(actor.role)) throw new TemplateForbiddenError();

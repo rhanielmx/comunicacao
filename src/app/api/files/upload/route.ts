@@ -8,7 +8,7 @@ import {
   uploadClientPayloadSchema,
   uploadEventSchema,
 } from "@/lib/schemas/files";
-import { canMutateFiles } from "@/lib/services/files";
+import { canMutateFiles } from "@/lib/services/permissions";
 import { handleClientUpload, type HandleUploadBody } from "@/lib/storage";
 
 function tokenConstraints() {

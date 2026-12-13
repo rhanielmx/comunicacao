@@ -7,7 +7,8 @@ import { auth } from "@/auth";
 import { EventForm } from "@/components/events/event-form";
 import { Button } from "@/components/ui/button";
 import { StateScreen } from "@/components/ui/state-screen";
-import { canMutateEvents, listEventFormOptions } from "@/lib/services/events";
+import { listEventFormOptions } from "@/lib/services/events";
+import { canMutateEvents } from "@/lib/services/permissions";
 
 export const instant = false;
 
