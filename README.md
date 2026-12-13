@@ -130,7 +130,7 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
    | `AUTH_TRUST_HOST` | Obrigatório `true`; sem ele o Auth.js responde 500 |
    | `ADMIN_EMAIL` | E-mail do administrador inicial (seed) |
    | `ADMIN_PASSWORD` | Senha temporária usada **apenas na primeira execução** do seed; nunca altera um ADMIN já existente |
-   | `TZ` | `America/Fortaleza` |
+   | `TZ` | `America/Fortaleza` — **apenas local**. A Vercel reserva esse nome; não cadastre no projeto (o app fixa o fuso no código). |
    | `BLOB_READ_WRITE_TOKEN` | **Obrigatório para upload.** Copie o token do store do Vercel Blob; `handleUpload` não aceita OIDC para emitir o token do cliente. |
    | `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN` | Opcionais; a Vercel injeta quando o store é conectado ao projeto. Servem para leitura, exclusão e URL assinada. |
 
@@ -214,8 +214,8 @@ As regras de prazo, alerta, numeração, validação, permissões e sugestões d
 
 1. Criar projeto na Vercel e conectá-lo ao banco Neon.
 2. Criar Blob store privado e conectá-lo ao projeto (incluindo os ambientes de Preview/Development).
-3. Configurar as variáveis de ambiente da Vercel, incluindo `ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed inicial.
-4. Rodar migrations e seed no ambiente de produção.
+3. Configurar as variáveis de ambiente da Vercel, incluindo `ADMIN_EMAIL`/`ADMIN_PASSWORD` para o seed inicial. **Não cadastre `TZ`**: a Vercel reserva esse nome e o app já fixa `America/Fortaleza` em `lib/dates.ts`. `BLOB_STORE_ID` e `VERCEL_OIDC_TOKEN` são injetadas automaticamente ao conectar o Blob store.
+4. Banco de dados: se for o **mesmo Neon já usado no desenvolvimento**, migrations e dados (incluindo o ADMIN) já estão aplicados — pule esta etapa e apenas confirme com `pnpm prisma migrate status`. Em banco novo, rode `pnpm db:deploy` e depois `pnpm db:seed` (com `DATABASE_URL`, `DIRECT_URL` e `ADMIN_*` no shell ou no `.env`). Não rode `db:seed:demo` em produção.
 5. Fazer smoke test de login, criação de solicitação, upload e download.
 
 ## Documentação

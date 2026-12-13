@@ -70,7 +70,7 @@ Rota autenticada verifica o papel, gera URL assinada de curta duração (~5 min)
 - Sem responsável de comunicação: nenhum pedido vinculado com responsável.
 
 ### D18 — Datas e fuso
-`TZ=America/Fortaleza` fixo (Brasil sem DST). Horários de evento com timezone no banco; prazos como date-only. Alertas e calendário usam a mesma função de data em `lib/dates.ts`.
+Fuso fixo `America/Fortaleza` embutido no código (`APP_TIME_ZONE` em `lib/dates.ts`), não lido de `process.env.TZ`. Motivo: a Vercel reserva o nome `TZ` e rejeita o cadastro; como o Brasil não tem DST e o fuso é uma constante do produto, depender da env seria frágil. Horários de evento com timezone no banco; prazos como date-only. Alertas e calendário usam a mesma função de data em `lib/dates.ts`.
 
 ### D19 — Cronograma
 Calendário mensal, agenda semanal e lista cronológica implementados com `date-fns` e componentes próprios. Sem biblioteca pesada de calendário, para manter a identidade visual da igreja.
