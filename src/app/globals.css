@@ -241,6 +241,32 @@
     outline-offset: 2px;
   }
 
+  /*
+   * Campos nativos de data/hora: o Safari do iOS aplica uma largura mínima
+   * intrínseca que ignora `min-width: 0` e estoura o card no celular.
+   * `appearance: none` libera o encolhimento; fica restrito ao WebKit de toque
+   * para não remover o ícone de calendário do Chrome/Android.
+   */
+  @supports (-webkit-touch-callout: none) {
+    input[type="date"],
+    input[type="time"],
+    input[type="datetime-local"],
+    input[type="month"] {
+      -webkit-appearance: none;
+      appearance: none;
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value,
+  input[type="datetime-local"]::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+    min-width: 0;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

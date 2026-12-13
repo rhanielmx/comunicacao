@@ -69,7 +69,7 @@ function TabLink({
       href={hrefFor(view, range)}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-sm px-4 text-small font-semibold",
+        "inline-flex min-h-11 w-full items-center justify-center rounded-sm px-4 text-small font-semibold sm:w-auto",
         active
           ? "bg-primary text-on-dark"
           : "border border-divider bg-surface text-text-muted hover:text-primary",
@@ -302,17 +302,19 @@ export function ScheduleView({ data, range, canMutate }: ScheduleViewProps) {
       </header>
 
       <section aria-label="Controles do cronograma" className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {viewTabs.map((tab) => (
-            <TabLink
-              key={tab.view}
-              view={tab.view}
-              label={tab.label}
-              range={range}
-              active={data.view === tab.view}
-            />
-          ))}
-          <div className="ml-auto flex items-center gap-1">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            {viewTabs.map((tab) => (
+              <TabLink
+                key={tab.view}
+                view={tab.view}
+                label={tab.label}
+                range={range}
+                active={data.view === tab.view}
+              />
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-1 sm:ml-auto sm:justify-start">
             <Link
               href={hrefFor(data.view, previous)}
               aria-label="Mês anterior"
@@ -336,6 +338,11 @@ export function ScheduleView({ data, range, canMutate }: ScheduleViewProps) {
             </Link>
           </div>
         </div>
+        {data.view === "month" ? (
+          <p className="text-caption text-text-muted sm:hidden">
+            Deslize para o lado para ver a semana completa.
+          </p>
+        ) : null}
       </section>
 
       {!data.hasData ? (

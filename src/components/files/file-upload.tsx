@@ -184,19 +184,21 @@ export function FileUpload({ requestId, files, canMutate }: FileUploadProps) {
             hidden={activeKind !== kind}
             className="mt-4"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-caption font-semibold uppercase tracking-caption text-text-muted">
+            <div className="flex flex-nowrap items-center justify-between gap-2">
+              <p className="min-w-0 truncate text-caption font-semibold uppercase tracking-caption text-text-muted">
                 {visible.length} {visible.length === 1 ? "item" : "itens"}
               </p>
               {canMutate ? (
                 <Button
                   type="button"
                   size="sm"
+                  className="shrink-0"
                   onClick={() => openPicker(kind)}
                   disabled={uploading}
                 >
                   <FileUp size={16} strokeWidth={1.75} aria-hidden="true" />
-                  Adicionar arquivo
+                  <span className="sm:hidden">Adicionar</span>
+                  <span className="hidden sm:inline">Adicionar arquivo</span>
                 </Button>
               ) : null}
             </div>
