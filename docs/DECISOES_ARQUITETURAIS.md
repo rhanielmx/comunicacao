@@ -192,6 +192,9 @@ O bloco “Templates sugeridos” aparece no detalhe do pedido com **no máximo 
 ### D58 - Permissões puras e helper das actions
 As sete regras de papel (`canMutateRequests`, `canMutateEvents`, `canMutateMinistries`, `canMutateTemplates`, `canMutateFiles`, `canDownloadFiles`, `canManageUsers`) ficam em `lib/services/permissions.ts`, sem Prisma, e são a única fonte consultada por páginas, rotas de API, Server Actions e services. `lib/actions.ts` (com `server-only`) concentra o contrato das actions: `ActionState`, `authorize(can, mensagem)` que devolve `{ userId, role }` ou `{ error }`, `isDenied`, `validationError` e `readFormId`. As actions mantêm as assinaturas públicas e só declaram o próprio `failure()` para erros de domínio.
 
+### D59 - Fronteira server-only e credenciais
+`db.ts` e todo service que importa Prisma declaram `import "server-only"`, garantindo que um componente cliente não arraste o banco para o bundle. O serviço de autenticação passou a se chamar `services/credentials.ts` (só valida e-mail/senha) para não competir com `src/auth.ts`, que é a configuração do NextAuth. `AuthenticatedUser.role` usa o `Role` do Prisma em vez de repetir a união `ADMIN | EDITOR | VIEWER`. Como o Vitest não resolve os condition exports do `server-only`, `vitest.config.ts` aponta o marcador para o `empty.js` vendorizado pelo Next; a suíte continua sem banco.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { Prisma } from "@prisma/client";
 
 import { APP_TIME_ZONE } from "@/lib/dates";

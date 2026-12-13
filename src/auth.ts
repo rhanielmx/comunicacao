@@ -3,7 +3,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 
 import { signInSchema } from "@/lib/schemas/auth";
-import { authenticateUser } from "@/lib/services/auth";
+import { authenticateUser } from "@/lib/services/credentials";
 
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   session: { strategy: "jwt" },

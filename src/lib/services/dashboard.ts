@@ -1,3 +1,5 @@
+import "server-only";
+
 import { Prisma, RequestStatus } from "@prisma/client";
 
 import { prisma } from "@/lib/db";

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { ActivityAction, MaterialType, Prisma, Role } from "@prisma/client";
 
 import { prisma } from "@/lib/db";

@@ -1,3 +1,7 @@
+import "server-only";
+
+import type { Role } from "@prisma/client";
+
 import { prisma } from "@/lib/db";
 
 import { verifyPassword } from "./password";
@@ -6,7 +10,7 @@ export type AuthenticatedUser = {
   id: string;
   name: string;
   email: string;
-  role: "ADMIN" | "EDITOR" | "VIEWER";
+  role: Role;
   mustChangePassword: boolean;
 };
 

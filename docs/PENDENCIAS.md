@@ -9,7 +9,7 @@
 >
 > **Rodada 1:** T01–T05 concluídos em 2026-12-12.
 > **Rodada 2:** T07, T08, T11, T12 e T14 concluídos em 2026-12-12.
-> **Rodada 3:** T09 concluído em 2026-12-12.
+> **Rodada 3:** T09 e T10 concluídos em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -66,9 +66,9 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
   - `lib/services/permissions.ts` passou a ser a fonte única das 7 regras puras (com `permissions.test.ts`); os services e as páginas importam de lá, e `files-rules.ts` foi removido.
   - `lib/actions.ts` (server-only) concentra `ActionState`, `authorize(can, mensagem)`, `isDenied`, `validationError` e `readFormId`; as 6 actions usam o helper e mantêm as assinaturas públicas.
 
-- [ ] **T10 · `server-only` e nomes de auth** (M)
-  - Só `lib/storage.ts` usa `import "server-only"`; `src/auth.ts` (NextAuth) convive com `src/lib/services/auth.ts` (credenciais); `AuthenticatedUser` redeclara `role` em vez de usar `Role` do Prisma.
-  - Aceite: `server-only` em `db.ts` e nos services com Prisma; service renomeado (ex.: `credentials.ts`); tipo `Role` reaproveitado.
+- [x] **T10 · `server-only` e nomes de auth** (M) — concluído em 2026-12-12.
+  - `import "server-only"` entrou em `db.ts` e nos 11 services que usam Prisma; o Vitest mapeia o marcador para o `empty.js` do Next, então a suíte segue rodando sem banco.
+  - `services/auth.ts` virou `services/credentials.ts` (só credenciais), e `AuthenticatedUser` reutiliza `Role` do Prisma. `src/auth.ts` continua sendo a configuração do NextAuth.
 
 - [x] **T11 · Tirar `statusToneFor` do service de dados** (S) — concluído em 2026-12-12.
   - `DashboardTone` e `statusToneFor` foram para `lib/presentation.ts`; `dashboard.ts` importa (e reexporta o tipo) e `schedule-view.tsx` não importa mais `services/dashboard`.
@@ -77,7 +77,7 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
   - `deleteFileSchema`/`DeleteFileInput` viraram `fileIdSchema`/`FileIdInput`, usados por download, action e service.
 
 - [ ] **T13 · Cobrir os pontos sem teste** (M)
-  - Sem teste: `services/auth.ts`, `services/change-password.ts`, `schemas/files.ts`, `schemas/schedule.ts`. (`permissions.ts` entrou na suíte no T09.)
+  - Sem teste: `services/credentials.ts`, `services/change-password.ts`, `schemas/files.ts`, `schemas/schedule.ts`. (`permissions.ts` entrou na suíte no T09.)
   - Aceite: regras de autenticação/troca de senha e validações cobertas; total sobe acima de 84 e a suíte segue sem banco.
 
 - [x] **T14 · Padronizar estados de tela** (M) — concluído em 2026-12-12.
