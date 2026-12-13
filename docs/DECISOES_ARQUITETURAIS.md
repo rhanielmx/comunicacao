@@ -195,6 +195,9 @@ As sete regras de papel (`canMutateRequests`, `canMutateEvents`, `canMutateMinis
 ### D59 - Fronteira server-only e credenciais
 `db.ts` e todo service que importa Prisma declaram `import "server-only"`, garantindo que um componente cliente não arraste o banco para o bundle. O serviço de autenticação passou a se chamar `services/credentials.ts` (só valida e-mail/senha) para não competir com `src/auth.ts`, que é a configuração do NextAuth. `AuthenticatedUser.role` usa o `Role` do Prisma em vez de repetir a união `ADMIN | EDITOR | VIEWER`. Como o Vitest não resolve os condition exports do `server-only`, `vitest.config.ts` aponta o marcador para o `empty.js` vendorizado pelo Next; a suíte continua sem banco.
 
+### D60 - Testes de services com Prisma mockado
+Os testes de `credentials.ts` e `change-password.ts` mockam `@/lib/db` e `./password` com `vi.mock`, verificando normalização de e-mail, recusas, transação de troca de senha e registro de `Activity` sem tocar no Neon. Regras puras e schemas seguem testados de forma direta. A suíte permanece sem banco e sem rede; qualquer teste que precise de banco fica para o smoke test de produção.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.

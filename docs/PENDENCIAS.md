@@ -9,7 +9,7 @@
 >
 > **Rodada 1:** T01–T05 concluídos em 2026-12-12.
 > **Rodada 2:** T07, T08, T11, T12 e T14 concluídos em 2026-12-12.
-> **Rodada 3:** T09 e T10 concluídos em 2026-12-12.
+> **Rodada 3:** T09, T10 e T13 concluídos em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -76,9 +76,9 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 - [x] **T12 · Nomear o schema de download corretamente** (S) — concluído em 2026-12-12.
   - `deleteFileSchema`/`DeleteFileInput` viraram `fileIdSchema`/`FileIdInput`, usados por download, action e service.
 
-- [ ] **T13 · Cobrir os pontos sem teste** (M)
-  - Sem teste: `services/credentials.ts`, `services/change-password.ts`, `schemas/files.ts`, `schemas/schedule.ts`. (`permissions.ts` entrou na suíte no T09.)
-  - Aceite: regras de autenticação/troca de senha e validações cobertas; total sobe acima de 84 e a suíte segue sem banco.
+- [x] **T13 · Cobrir os pontos sem teste** (M) — concluído em 2026-12-12.
+  - Novos testes: `credentials.test.ts` (normalização de e-mail, usuário ausente/inativo, senha errada e projeção pública), `change-password.test.ts` (usuário inexistente, senha atual errada sem escrita, transação de hash + `PASSWORD_CHANGE`) e `schemas/schedule.test.ts` (visões, coerção da URL, repetição de parâmetro e faixas inválidas).
+  - `schemas/files.ts` ganhou `files.test.ts` para o payload de upload e a sanitização de nome; a suíte passou de 84 para **101 testes** em 22 arquivos, sem banco.
 
 - [x] **T14 · Padronizar estados de tela** (M) — concluído em 2026-12-12.
   - `components/ui/loading-state.tsx` + `app/(app)/loading.tsx` cobrem as rotas internas (a biblioteca mantém o esqueleto próprio); `app/not-found.tsx` cobre endereços desconhecidos e os 4 `not-found.tsx` de `[id]` seguem por segmento. Padrão documentado em `DESIGN.md`.
