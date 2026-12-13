@@ -2,7 +2,7 @@
 
 Sistema web para gerenciar o fluxo de comunicação e mídia da **1ª Igreja Presbiteriana de Itapipoca**.
 
-> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. `lint`, `typecheck`, `test` (101 testes) e `build` passaram, incluindo o catálogo link-only de templates. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard, equipe e templates estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
+> **Status:** Fases 1 a 7 publicadas. Produção em https://comunicacao-ten.vercel.app (Vercel + Neon + Blob privado), com smoke test validado em 2026-12-13: login, criação de solicitação, upload de 7,3 MB, download assinado, evento criado/editado e usuário criado/desativado. `lint`, `typecheck`, `test` (101 testes) e `build` passam. Falta apenas a conferência visual no celular (F7.1). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
 
 ## Problema
 

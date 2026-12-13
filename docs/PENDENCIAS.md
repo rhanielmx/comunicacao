@@ -100,13 +100,32 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 - [x] **T23 · Corrigir a menção a shadcn/ui** (S) — concluído em 2026-12-12: README diz que só o `Button` vem do shadcn; `StateScreen`, `ErrorState` e `LoadingState` são próprios.
 - [x] **T24 · Documentar o design system no README** (S) — concluído em 2026-12-12: seção "Design system" aponta `globals.css` como fonte dos tokens e `design-sync.json` como espelho manual que pode divergir.
 
+- [ ] **T25 · Restaurar o wordmark "Ministério de Comunicação"** (M)
+  - O `public/logo.png` (2102×381, branco) saiu no T17 por não ter referência, mas é a marca da igreja, não asset do starter.
+  - Recuperável de `git show 32abe8b^:public/logo.png`; decidir caminho (`public/brand/`), uso no login/sidebar e registrar em `DESIGN.md`.
+  - Aceite: logo versionado no caminho novo, usado em pelo menos a tela de login, com contraste validado sobre o fundo escuro.
+
+- [ ] **T26 · Migrar o upload para presigned/OIDC** (G)
+  - Hoje `handleUpload` exige `BLOB_READ_WRITE_TOKEN` estático; o `@vercel/blob` 2.9 já suporta `handleUploadPresigned` + `issueSignedToken` e `uploadPresigned` no cliente.
+  - Ganho: remove o segredo de longa duração de produção e usa `BLOB_STORE_ID` + `VERCEL_OIDC_TOKEN` (que já existem).
+  - Aceite: upload >4,5 MB e download privado validados em produção sem `BLOB_READ_WRITE_TOKEN`, com testes atualizados.
+
+- [ ] **T27 · Atualizar actions do CI** (S)
+  - `actions/checkout@v4`, `actions/setup-node@v4` e `pnpm/action-setup@v4` miram Node 20 e rodam forçadas em Node 24, gerando aviso no run.
+  - Aceite: CI verde sem aviso de depreciação (versões novas das actions ou `FORCE_JAVASCRIPT_ACTIONS_TO_NODE24` removido quando não for mais necessário).
+
+- [ ] **T28 · Limpar dados de teste da produção** (S)
+  - Ficaram do smoke test: solicitação `SIM-2026-919` (com PDF de passaporte na biblioteca privada), evento "Evento Teste" e usuário `teste@delete.com` (inativo).
+  - Aceite: registros e blob removidos; banco só com dados reais e o ADMIN.
+
 ## Ordem sugerida
 
 1. **Rodada 1 (P0 documentação/infra):** T02 → T03 → T04 → T01 → T05.
 2. **Rodada 2 (P1 UI):** T07 → T08 → T11 → T12 → T14.
 3. **Rodada 3 (P1 camadas/testes):** T09 → T10 → T13.
 4. **Rodada 4 (P2 higiene):** T16 → T17 → T18 → T19 → T20 → T22 → T23 → T24 → T21.
-5. **Opcional:** T15 (refatoração maior) e T06 (reescrita de histórico).
+5. **Rodada 5 (produção):** T28 → T25 → T27.
+6. **Opcional:** T26 (presigned/OIDC), T15 (refatoração maior) e T06 (reescrita de histórico).
 
 > T15 e T06 ficam por último de propósito: mexem em muito código/histórico e não
 > desbloqueiam nenhuma outra tarefa.

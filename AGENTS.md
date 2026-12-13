@@ -6,11 +6,11 @@ Leia, nesta ordem:
 
 1. `README.md` — visão geral, stack, setup e convenções.
 2. `docs/PLANO_DE_ACAO.md` — fases, tarefas, critérios de aceite e progresso.
-3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D61).
+3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D62).
 
 ## Estado atual
 
-Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. A aplicação está implementada, mas os fluxos de arquivos, eventos, cronograma, equipe e templates ainda dependem de conferência manual e smoke test em produção. Dívidas técnicas e inconsistências ficam em `docs/PENDENCIAS.md`.
+Fases 1 a 7 publicadas; a aplicação está em produção na Vercel (https://comunicacao-ten.vercel.app) com banco Neon e Blob privado, e o smoke test de login, solicitação, upload >4,5 MB, download, evento e usuário passou em 2026-12-13. Falta apenas a conferência visual no celular (F7.1). Dívidas técnicas e inconsistências ficam em `docs/PENDENCIAS.md`.
 
 ## Regras de trabalho
 

@@ -185,12 +185,14 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
 - [ ] **F7.1** — Ajustes de responsividade, contraste, foco e navegação por teclado.
   - Critério: fluxos principais utilizáveis no celular.
   - Parcial em 2026-11-29: Lighthouse de `/templates` sem falhas (acessibilidade, boas práticas e SEO = 1); foco visível confirmado por Tab e alvos de 44 px no desktop; lista troca tabela por cards abaixo de `lg` e filtros empilham no celular. Falta a conferência visual no celular, que o navegador desta máquina não permite emular.
+  - Atualizado em 2026-12-13: fluxos críticos validados no desktop em produção (login, solicitação, upload/download, evento, usuário); resta abrir o mesmo link no celular e ajustar o que quebrar.
 - [x] **F7.2** — Finalizar README, `.env.example` e decisões arquiteturais; documentar deploy e variáveis.
   - Critério: outra pessoa consegue subir o projeto seguindo só a documentação.
   - README atualizado com rotas, entidades, seed demo e deploy; D55–D57 registram o catálogo. `.env.example` já contém as variáveis de banco, Auth.js e Blob (D35/D46).
-- [ ] **F7.3** — Deploy na Vercel (Neon + Blob privado), migrations/seed e smoke test de login, solicitação, upload e download.
+- [x] **F7.3** — Deploy na Vercel (Neon + Blob privado), migrations/seed e smoke test de login, solicitação, upload e download.
   - Critério: aplicação acessível e fluxo crítico validado em produção.
   - Dependência: F1–F6.
+  - Concluído em 2026-12-13 em https://comunicacao-ten.vercel.app. Banco Neon reaproveitado do desenvolvimento (`migrate status` sem pendências, sem novo seed). Blob privado com `BLOB_READ_WRITE_TOKEN` adicionado à conexão OIDC nos três ambientes. Smoke test: login do ADMIN, solicitação `SIM-2026-919` com prazo 30/12/2026 (date-only correto), upload de PDF de 7.285.028 bytes (>4,5 MB) e download assinado, evento criado/editado no cronograma e usuário `VIEWER` criado e desativado. Logins demo desativados antes do teste; `AUTH_SECRET`, `AUTH_TRUST_HOST` e `DATABASE_URL` confirmados pela resposta `CredentialsSignin` (sem 500).
 - [x] **F7.4** — Documentar, sem implementar, o plano de integrações futuras (WhatsApp, IA, Drive, Holyrics, webhooks).
   - Critério: pontos de extensão identificados em `Activity` e `lib/storage.ts`.
   - `docs/INTEGRACOES_FUTURAS.md` explica cada ponto de extensão sem adicionar código ao MVP.
@@ -201,7 +203,7 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
   - Validação manual no dev após `migrate deploy` + `db:seed:demo`: catálogo com 9 modelos e menu ao lado de Biblioteca; busca “culto” → 3 resultados; link “Ver todos” do detalhe abre `/templates?materialType=ARTE`; detalhe `SIM-2026-913` mostrou 2 sugestões ativas do mesmo tipo, cada uma com “Abrir no Canva”. Cadastro recusou `http://example.com/...` e aceitou `https://www.canva.com/...`; edição e desativação voltaram ao catálogo com confirmação acima de “Novo template”. O template temporário criado no teste foi removido junto de suas atividades. Permissão de `VIEWER` coberta por teste de service e checagem nas actions; sessão de navegador permaneceu como ADMIN.
   - Lighthouse apontou nome acessível sem o texto visível “Abrir no Canva”; `aria-label` dos links foi corrigido na lista e nas sugestões, e a auditoria passou sem falhas. Commit `1e4ce92` enviado em 2026-11-29; CI `46322996694` terminou em `success`.
 
-**Checkpoint final:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passaram em 2026-11-29 (88 testes); falta o smoke test em produção.
+**Checkpoint final:** `pnpm lint && pnpm typecheck && pnpm test && pnpm build` passaram em 2026-12-12 (101 testes) e o smoke test em produção foi concluído em 2026-12-13. Resta a conferência visual no celular (F7.1).
 
 ---
 
@@ -224,6 +226,7 @@ Plano de implementação incremental. Cada tarefa é pequena, tem critério de a
 | F7 | 2026-11-29 | Bateria completa passou (88 testes); build lista `/templates`, `/templates/novo` e `/templates/[id]/editar`; `migrate status` sem pendências; commits `2d164a1` e `1e4ce92` enviados; CI `46322996694` em `success` | Em andamento | Faltam deploy/smoke test em produção (usuário optou por commit/push apenas), conferência visual das fases 3-7 no celular e upload/download deployado. Offline e aviso de dados alterados seguem adiados por D53. |
 | Dívidas técnicas — Rodada 3 | 2026-12-12 | `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; 101 testes em 22 arquivos; build com as 23 rotas | Concluído | T09 (permissões puras + helper das actions), T10 (`server-only` + `services/credentials.ts` + `Role` do Prisma) e T13 (credenciais, troca de senha, schemas de arquivos e cronograma). D58–D60. |
 | Dívidas técnicas — Rodada 4 | 2026-12-12 | `pnpm remove date-fns`; `pnpm lint && pnpm typecheck && pnpm test && pnpm build`; 101 testes; build sem `public/` | Concluído | T16–T21, T23 e T24: dependência e assets sem uso removidos, alias `@/hooks` fora, `pnpm-workspace.yaml` documentado, `.agents/`/`skills-lock.json` fora do Git e README com shadcn e design system corrigidos. D61. |
+| F7 · deploy e smoke test | 2026-12-13 | Deploy Git na Vercel (Node 22, `pnpm build`) em https://comunicacao-ten.vercel.app; `migrate status` sem pendências; rotas sem sessão 307 → `/login`; `/api/files/upload` sem sessão 401; login inválido 302 `CredentialsSignin` (sem 500); smoke test com ADMIN: solicitação `SIM-2026-919`, prazo 30/12/2026, upload de PDF de 7,28 MB e download, evento criado/editado, usuário criado e desativado | Concluído; F7.1 (celular) aberta | Banco Neon do desenvolvimento reaproveitado, sem novo seed; `BLOB_READ_WRITE_TOKEN` adicionado à conexão OIDC; logins demo (`ana.lima`, `rafael.souza`, `pedro.henrique`, `camila.nunes`) desativados antes do teste e confirmados bloqueados; arquivo de teste (passaporte) entrou na biblioteca privada e aguarda limpeza. D62. |
 
 ## Riscos e mitigação
 

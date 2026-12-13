@@ -201,6 +201,9 @@ Os testes de `credentials.ts` e `change-password.ts` mockam `@/lib/db` e `./pass
 ### D61 - Higiene do repositório
 `date-fns` foi removido (datas usam `Intl`), `public/` ficou sem os SVGs/logo sem referência e a pasta `scripts/` vazia saiu. O alias `@/hooks` deixou de existir em `components.json`, já que não há hooks e o campo é opcional no schema do shadcn. `pnpm-workspace.yaml` permanece só para o `allowBuilds` do pnpm 11, não indica monorepo. `.agents/` e `skills-lock.json` são ferramentas do agente, não do produto: saíram do Git e entraram no `.gitignore`, continuando disponíveis no disco local. O README passa a tratar `globals.css` como fonte dos tokens e `design-sync.json` como espelho manual que pode divergir.
 
+### D62 - Ambiente de produção
+O deploy da Vercel (`rhanielmx/comunicacao`, branch `main`, Node 22) usa o **mesmo banco Neon do desenvolvimento**, sem branch separada e sem novo seed: o schema já estava migrado e o ADMIN existente foi reaproveitado. Isso é aceitável enquanto o produto tem um único ambiente real, mas qualquer dado de teste convive com o de produção — por isso os quatro logins demo do `seed-demo` foram desativados (`active = false`) antes do smoke test, mantendo eventos e pedidos fictícios como vitrine. As variáveis ficam só na Vercel: `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET` (distinto do local), `AUTH_TRUST_HOST=true`, `BLOB_READ_WRITE_TOKEN`, `BLOB_STORE_ID` e `BLOB_WEBHOOK_PUBLIC_KEY`; `ADMIN_*` e `TZ` não são cadastrados (seed não roda e o fuso é constante no código). A conexão do Blob nasceu OIDC-only e recebeu o token estático via `vercel storage update comunicacao --add-rw-token`, porque `handleUpload` precisa dele para emitir o token de cliente; o fluxo presigned/OIDC fica registrado em `PENDENCIAS.md` como evolução.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.
