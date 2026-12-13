@@ -10,7 +10,7 @@ Leia, nesta ordem:
 
 ## Estado atual
 
-Fases 1 a 7 publicadas; a aplicação está em produção na Vercel (https://comunicacao-ten.vercel.app) com banco Neon e Blob privado, e o smoke test de login, solicitação, upload >4,5 MB, download, evento e usuário passou em 2026-12-13. Falta apenas a conferência visual no celular (F7.1). Dívidas técnicas e inconsistências ficam em `docs/PENDENCIAS.md`.
+Fases 1 a 7 publicadas e MVP em uso; a aplicação está em produção na Vercel (https://comunicacao-ten.vercel.app) com banco Neon e Blob privado, e o smoke test de login, solicitação, upload >4,5 MB, download, evento e usuário passou em 2026-12-13. A conferência no celular (iPhone 15/Safari) foi aprovada em 2026-12-13, fechando a F7.1. Dívidas técnicas e inconsistências ficam em `docs/PENDENCIAS.md`.
 
 ## Regras de trabalho
 
