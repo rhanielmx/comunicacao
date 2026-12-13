@@ -120,7 +120,7 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
 
    `pnpm-workspace.yaml` não define um monorepo (não há `packages:`): ele só lista em `allowBuilds` as dependências nativas autorizadas a rodar scripts de instalação no pnpm 11.
 
-2. Copie `.env.example` para `.env.local` e preencha as variáveis abaixo. O Prisma lê `.env` na raiz para migrations e seed; se preferir um único arquivo, use `.env`.
+2. Copie `.env.example` para `.env` e preencha as variáveis abaixo. `.env` é o arquivo local canônico: o Prisma lê **apenas** ele (migrations, seed, generate) e o Next.js também o carrega — com esse arquivo o app roda sem `.env.local`. `.env.local` não é necessário: ele só aparece se você rodar `vercel env pull` e tem prioridade sobre `.env` no Next.js, então evite duplicar chaves entre os dois. Nenhum deles vai para o Git.
 
    | Variável | Descrição |
    | --- | --- |
@@ -131,14 +131,16 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
    | `ADMIN_EMAIL` | E-mail do administrador inicial (seed) |
    | `ADMIN_PASSWORD` | Senha temporária usada **apenas na primeira execução** do seed; nunca altera um ADMIN já existente |
    | `TZ` | `America/Fortaleza` — **apenas local**. A Vercel reserva esse nome; não cadastre no projeto (o app fixa o fuso no código). |
-   | `BLOB_READ_WRITE_TOKEN` | **Obrigatório para upload.** Copie o token do store do Vercel Blob; `handleUpload` não aceita OIDC para emitir o token do cliente. |
-   | `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN` | Opcionais; a Vercel injeta quando o store é conectado ao projeto. Servem para leitura, exclusão e URL assinada. |
+   | `BLOB_READ_WRITE_TOKEN` | **Obrigatório para upload.** Não é criado sozinho em conexões novas (que usam OIDC); veja o passo a passo abaixo. `handleUpload` não aceita OIDC para emitir o token do cliente. |
+   | `BLOB_STORE_ID`, `VERCEL_OIDC_TOKEN` | Injetados pela Vercel ao conectar o store. O OIDC é efêmero (~12 h); não copie para outro lugar. Servem para leitura, exclusão e URL assinada. |
+   | `BLOB_WEBHOOK_PUBLIC_KEY` | Injetado pela Vercel; chave Ed25519 do callback de upload. Só é usada pelo fluxo presigned/OIDC. |
 
    Para habilitar o upload:
 
-   1. No painel da Vercel, crie o store em **Storage → Blob → Create Store** e conecte-o ao projeto (ou use `vercel link`).
-   2. Rode `vercel env pull .env.local` — ou cole o token em `.env`, que o Prisma também lê.
-   3. Reinicie `pnpm dev`.
+   1. No painel da Vercel, crie o store em **Storage → Blob → Create Store** com acesso **privado** e conecte-o ao projeto.
+   2. Marque **Add a read-write token env var to this connection** ao criar a conexão — ou depois, em **Projects → ⋯ → Update Project Connection**. Sem esse passo só existem `BLOB_STORE_ID` e `BLOB_WEBHOOK_PUBLIC_KEY`. Pelo CLI: `vercel storage connect <store> --project <projeto> --add-rw-token`.
+   3. Inclua o ambiente **Development** na conexão (o `vercel env pull` lê esse ambiente) e rode `vercel env pull .env.local`.
+   4. Reinicie `pnpm dev`.
 
    Sem esse store/token, o clique em anexar falha com `Vercel Blob: No read-write token found...`; o `build` e os testes continuam passando porque não fazem chamada ao Blob.
 
