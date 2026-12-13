@@ -6,7 +6,7 @@ Leia, nesta ordem:
 
 1. `README.md` — visão geral, stack, setup e convenções.
 2. `docs/PLANO_DE_ACAO.md` — fases, tarefas, critérios de aceite e progresso.
-3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D60).
+3. `docs/DECISOES_ARQUITETURAIS.md` — decisões já tomadas (D1–D61).
 
 ## Estado atual
 

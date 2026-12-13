@@ -10,6 +10,7 @@
 > **Rodada 1:** T01–T05 concluídos em 2026-12-12.
 > **Rodada 2:** T07, T08, T11, T12 e T14 concluídos em 2026-12-12.
 > **Rodada 3:** T09, T10 e T13 concluídos em 2026-12-12.
+> **Rodada 4:** T16–T24 concluídos em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -89,15 +90,15 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 
 ## P2 — higiene
 
-- [ ] **T16 · Remover `date-fns`** (S) — dependência instalada e não importada em nenhum lugar; datas usam `Intl` em `lib/dates.ts`.
-- [ ] **T17 · Limpar `public/`** (S) — `next.svg`, `vercel.svg`, `globe.svg`, `window.svg`, `file.svg` e `logo.png` sem referência no código.
-- [ ] **T18 · Remover a pasta `scripts/` vazia** (S).
-- [ ] **T19 · Resolver o alias `@/hooks`** (S) — `components.json` aponta para pasta inexistente; remover o alias ou criar `src/hooks`.
-- [ ] **T20 · Esclarecer `pnpm-workspace.yaml`** (S) — arquivo sem `packages:` em repositório único; documentar que serve ao `allowBuilds` do pnpm 11 ou remover.
-- [ ] **T21 · Decidir sobre `.agents/` e `skills-lock.json`** (M) — ~60 arquivos de skills do agente versionados no repositório do produto; manter com nota no README ou remover do Git.
+- [x] **T16 · Remover `date-fns`** (S) — concluído em 2026-12-12: removido com `pnpm remove` (não havia import; datas usam `Intl` em `lib/dates.ts`).
+- [x] **T17 · Limpar `public/`** (S) — concluído em 2026-12-12: os 5 SVGs e `logo.png` não tinham referência; a pasta vazia foi removida.
+- [x] **T18 · Remover a pasta `scripts/` vazia** (S) — concluído em 2026-12-12.
+- [x] **T19 · Resolver o alias `@/hooks`** (S) — concluído em 2026-12-12: alias removido de `components.json` (não há hooks; `hooks` é opcional no schema do shadcn).
+- [x] **T20 · Esclarecer `pnpm-workspace.yaml`** (S) — concluído em 2026-12-12: mantido só pelo `allowBuilds` do pnpm 11 (não há `packages:`), com comentário no arquivo e nota no README.
+- [x] **T21 · Decidir sobre `.agents/` e `skills-lock.json`** (M) — concluído em 2026-12-12: são ferramentas do agente, não do produto. Saíram do Git (`git rm --cached`) e entraram no `.gitignore`; continuam no disco local.
 - [x] **T22 · Ajustar `docs/DASHBOARD_REBUILD.md`** (S) — concluído em 2026-12-12: caminho absoluto trocado por referência relativa e documento linkado no README.
-- [ ] **T23 · Corrigir a menção a shadcn/ui** (S) — o README anuncia shadcn/ui, mas só `Button` vem da lib; `state-screen.tsx` é caseiro.
-- [ ] **T24 · Documentar o design system no README** (S) — dizer que `src/app/globals.css` é a fonte dos tokens e que `design-sync.json` é um espelho manual (pode divergir).
+- [x] **T23 · Corrigir a menção a shadcn/ui** (S) — concluído em 2026-12-12: README diz que só o `Button` vem do shadcn; `StateScreen`, `ErrorState` e `LoadingState` são próprios.
+- [x] **T24 · Documentar o design system no README** (S) — concluído em 2026-12-12: seção "Design system" aponta `globals.css` como fonte dos tokens e `design-sync.json` como espelho manual que pode divergir.
 
 ## Ordem sugerida
 

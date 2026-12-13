@@ -198,6 +198,9 @@ As sete regras de papel (`canMutateRequests`, `canMutateEvents`, `canMutateMinis
 ### D60 - Testes de services com Prisma mockado
 Os testes de `credentials.ts` e `change-password.ts` mockam `@/lib/db` e `./password` com `vi.mock`, verificando normalização de e-mail, recusas, transação de troca de senha e registro de `Activity` sem tocar no Neon. Regras puras e schemas seguem testados de forma direta. A suíte permanece sem banco e sem rede; qualquer teste que precise de banco fica para o smoke test de produção.
 
+### D61 - Higiene do repositório
+`date-fns` foi removido (datas usam `Intl`), `public/` ficou sem os SVGs/logo sem referência e a pasta `scripts/` vazia saiu. O alias `@/hooks` deixou de existir em `components.json`, já que não há hooks e o campo é opcional no schema do shadcn. `pnpm-workspace.yaml` permanece só para o `allowBuilds` do pnpm 11, não indica monorepo. `.agents/` e `skills-lock.json` são ferramentas do agente, não do produto: saíram do Git e entraram no `.gitignore`, continuando disponíveis no disco local. O README passa a tratar `globals.css` como fonte dos tokens e `design-sync.json` como espelho manual que pode divergir.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.

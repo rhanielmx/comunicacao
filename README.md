@@ -2,7 +2,7 @@
 
 Sistema web para gerenciar o fluxo de comunicação e mídia da **1ª Igreja Presbiteriana de Itapipoca**.
 
-> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. `lint`, `typecheck`, `test` (88 testes) e `build` passaram, incluindo o catálogo link-only de templates. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard, equipe e templates estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
+> **Status:** Fases 1 a 6 concluídas em código e no Pencil; Fase 7 em andamento. `lint`, `typecheck`, `test` (101 testes) e `build` passaram, incluindo o catálogo link-only de templates. Migration e seed aplicados no Neon; login/troca de senha e solicitações validados no navegador. Arquivos, eventos/alertas, cronograma/dashboard, equipe e templates estão implementados, mas ainda precisam de conferência manual e smoke test em produção; o upload depende de um store do Vercel Blob e de `BLOB_READ_WRITE_TOKEN` (ver Configuração local). Veja os [checkpoints](docs/PLANO_DE_ACAO.md).
 
 ## Problema
 
@@ -33,7 +33,7 @@ Integração com WhatsApp, IA, Google Drive, Holyrics, automações externas (n8
 
 | Camada | Tecnologia |
 | --- | --- |
-| Interface | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui |
+| Interface | Next.js (App Router), TypeScript, Tailwind CSS; `Button` do shadcn/ui |
 | Negócio | Server Actions + services com validação Zod |
 | Dados | PostgreSQL (Neon) via Prisma ORM |
 | Autenticação | Auth.js (Credentials, sessão JWT) |
@@ -81,6 +81,10 @@ comunicacao.pen         (fonte do Pencil, versionada via Git LFS)
 
 A interface usa tokens CSS/shadcn, sem cores fixas nos componentes; os quadros das fases 1 a 6 estão no Pencil (`comunicacao.pen`) e `DESIGN.md` registra as decisões visuais. Convenção de idioma: interface em português, código em inglês.
 
+### Design system
+
+`src/app/globals.css` é a **fonte dos tokens** (cores, raios, tipografia e temas). `DESIGN.md` descreve os padrões de tela e estados. `design-sync.json` é um espelho **manual** desses tokens para o Pencil: pode ficar defasado em relação ao CSS e não deve ser usado como fonte de verdade. A fonte visual continua em `comunicacao.pen`, versionada via Git LFS. Dos componentes do shadcn/ui, só o `Button` é usado; `StateScreen`, `ErrorState` e `LoadingState` são próprios.
+
 ## Entidades principais
 
 | Entidade | Função |
@@ -113,6 +117,8 @@ Usuários são apenas da equipe de comunicação. Ministérios **nunca** são vi
    pnpm db:generate
    git lfs pull
    ```
+
+   `pnpm-workspace.yaml` não define um monorepo (não há `packages:`): ele só lista em `allowBuilds` as dependências nativas autorizadas a rodar scripts de instalação no pnpm 11.
 
 2. Copie `.env.example` para `.env.local` e preencha as variáveis abaixo. O Prisma lê `.env` na raiz para migrations e seed; se preferir um único arquivo, use `.env`.
 
