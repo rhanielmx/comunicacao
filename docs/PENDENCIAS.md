@@ -9,6 +9,7 @@
 >
 > **Rodada 1:** T01–T05 concluídos em 2026-12-12.
 > **Rodada 2:** T07, T08, T11, T12 e T14 concluídos em 2026-12-12.
+> **Rodada 3:** T09 concluído em 2026-12-12.
 
 | Prioridade | Significado |
 | --- | --- |
@@ -61,9 +62,9 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
 - [x] **T08 · Compartilhar estilos de tabela e filtro** (M) — concluído em 2026-12-12.
   - `lib/ui.ts` concentra `tableHeaderClassName`, `tableCellClassName`, `filterLabelClassName` e `filterInputClassName`; as 5 listas e a tabela do detalhe de evento importam de lá. Nenhuma classe hex.
 
-- [ ] **T09 · Centralizar permissões e o boilerplate das actions** (M)
-  - `canMutateRequests/Events/Templates/Files` e `canManageUsers` vivem em services diferentes; os 6 arquivos de `app/actions/` repetem `authorize()`, `failure()` e o tipo de estado.
-  - Aceite: `lib/services/permissions.ts` (regras puras + testes) e um helper de action reaproveitado; assinaturas públicas das actions inalteradas.
+- [x] **T09 · Centralizar permissões e o boilerplate das actions** (M) — concluído em 2026-12-12.
+  - `lib/services/permissions.ts` passou a ser a fonte única das 7 regras puras (com `permissions.test.ts`); os services e as páginas importam de lá, e `files-rules.ts` foi removido.
+  - `lib/actions.ts` (server-only) concentra `ActionState`, `authorize(can, mensagem)`, `isDenied`, `validationError` e `readFormId`; as 6 actions usam o helper e mantêm as assinaturas públicas.
 
 - [ ] **T10 · `server-only` e nomes de auth** (M)
   - Só `lib/storage.ts` usa `import "server-only"`; `src/auth.ts` (NextAuth) convive com `src/lib/services/auth.ts` (credenciais); `AuthenticatedUser` redeclara `role` em vez de usar `Role` do Prisma.
@@ -76,8 +77,8 @@ Tamanho: **S** ≤ 30 min · **M** ≤ 2 h · **G** > 2 h.
   - `deleteFileSchema`/`DeleteFileInput` viraram `fileIdSchema`/`FileIdInput`, usados por download, action e service.
 
 - [ ] **T13 · Cobrir os pontos sem teste** (M)
-  - Sem teste: `services/auth.ts`, `services/change-password.ts`, `services/files-rules.ts` (só indireto), `schemas/files.ts`, `schemas/schedule.ts`.
-  - Aceite: regras de autenticação/troca de senha e validações cobertas; total sobe de 88 e a suíte segue sem banco.
+  - Sem teste: `services/auth.ts`, `services/change-password.ts`, `schemas/files.ts`, `schemas/schedule.ts`. (`permissions.ts` entrou na suíte no T09.)
+  - Aceite: regras de autenticação/troca de senha e validações cobertas; total sobe acima de 84 e a suíte segue sem banco.
 
 - [x] **T14 · Padronizar estados de tela** (M) — concluído em 2026-12-12.
   - `components/ui/loading-state.tsx` + `app/(app)/loading.tsx` cobrem as rotas internas (a biblioteca mantém o esqueleto próprio); `app/not-found.tsx` cobre endereços desconhecidos e os 4 `not-found.tsx` de `[id]` seguem por segmento. Padrão documentado em `DESIGN.md`.

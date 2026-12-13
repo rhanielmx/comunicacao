@@ -189,6 +189,9 @@ O bloco “Templates sugeridos” aparece no detalhe do pedido com **no máximo 
 ### D57 — Permissões e confirmação do catálogo
 `ADMIN` e `EDITOR` cadastram, editam e desativam templates; `VIEWER` consulta e abre links, sem ações de escrita. A checagem é repetida nas Server Actions e nos services, seguindo D2/D51. Depois de salvar, a pessoa volta ao catálogo com confirmação **acima do botão**, fora dele, no mesmo padrão de login e solicitações (D40/D45). O estado vazio usa `StateScreen`; filtro vazio, erro, salvando e somente leitura seguem a folha de estados do Pencil. Nenhuma cor ou componente novo é introduzido.
 
+### D58 - Permissões puras e helper das actions
+As sete regras de papel (`canMutateRequests`, `canMutateEvents`, `canMutateMinistries`, `canMutateTemplates`, `canMutateFiles`, `canDownloadFiles`, `canManageUsers`) ficam em `lib/services/permissions.ts`, sem Prisma, e são a única fonte consultada por páginas, rotas de API, Server Actions e services. `lib/actions.ts` (com `server-only`) concentra o contrato das actions: `ActionState`, `authorize(can, mensagem)` que devolve `{ userId, role }` ou `{ error }`, `isDenied`, `validationError` e `readFormId`. As actions mantêm as assinaturas públicas e só declaram o próprio `failure()` para erros de domínio.
+
 ## Extensões futuras previstas (sem código no MVP)
 
 - **WhatsApp:** canal de origem já registrado; Activity como gatilho de notificações.
